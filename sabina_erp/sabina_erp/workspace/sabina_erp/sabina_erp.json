@@ -1,12 +1,13 @@
 {
   "doctype": "Workspace",
   "name": "Sabina ERP",
-  "label": "SABINA ERP",
+  "label": "Sabina ERP",
   "title": "SABINA ERP",
   "module": "Sabina ERP",
   "icon": "retail",
   "is_hidden": 0,
   "public": 1,
+  "content": "[{\"id\":\"sabina_hdr_1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>SABINA ERP — Sabina Collection Medan</b></span>\",\"col\":12}},{\"id\":\"sabina_sc_dash\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Executive Dashboard\",\"col\":4}},{\"id\":\"sabina_sc_so\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Order\",\"col\":4}},{\"id\":\"sabina_sc_smp\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sample Approval (ACC)\",\"col\":4}},{\"id\":\"sabina_sc_wo\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Work Order\",\"col\":4}},{\"id\":\"sabina_sc_pw\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Piecework Payout\",\"col\":4}},{\"id\":\"sabina_sc_wst\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Production Waste\",\"col\":4}},{\"id\":\"sabina_sc_po\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Purchase Order\",\"col\":4}},{\"id\":\"sabina_sc_dn\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Delivery Note\",\"col\":4}},{\"id\":\"sabina_sc_hpp\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"HPP Per Order Report\",\"col\":4}},{\"id\":\"sabina_sc_ar\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Reseller Receivables\",\"col\":4}},{\"id\":\"sabina_sp_1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"sabina_hdr_2\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h5\\\"><b>Modul Operasional</b></span>\",\"col\":12}},{\"id\":\"sabina_card_sales\",\"type\":\"card\",\"data\":{\"card_name\":\"CRM & Marketing/Sales\",\"col\":4}},{\"id\":\"sabina_card_scm\",\"type\":\"card\",\"data\":{\"card_name\":\"SCM, Produksi & HRM\",\"col\":4}},{\"id\":\"sabina_card_acc\",\"type\":\"card\",\"data\":{\"card_name\":\"Akuntansi & Laporan\",\"col\":4}}]",
   "shortcuts": [
     {"label": "Executive Dashboard", "type": "Page", "link_to": "sabina-dashboard", "color": "Green"},
     {"label": "Sales Order", "type": "DocType", "link_to": "Sales Order", "color": "Green"},
@@ -18,5 +19,27 @@
     {"label": "Delivery Note", "type": "DocType", "link_to": "Delivery Note", "color": "Grey"},
     {"label": "HPP Per Order Report", "type": "Report", "link_to": "Sabina HPP Per Order", "color": "Red"},
     {"label": "Reseller Receivables", "type": "Report", "link_to": "Sabina Reseller Receivables", "color": "Orange"}
-  ]
+  ],
+  "links": [
+    {"type": "Card Break", "label": "CRM & Marketing/Sales", "hidden": 0, "is_query_report": 0, "link_count": 4},
+    {"type": "Link", "label": "Customer", "link_type": "DocType", "link_to": "Customer", "hidden": 0},
+    {"type": "Link", "label": "Sales Order", "link_type": "DocType", "link_to": "Sales Order", "hidden": 0},
+    {"type": "Link", "label": "Sabina Sample Approval", "link_type": "DocType", "link_to": "Sabina Sample Approval", "hidden": 0},
+    {"type": "Link", "label": "Delivery Note", "link_type": "DocType", "link_to": "Delivery Note", "hidden": 0},
+    {"type": "Card Break", "label": "SCM, Produksi & HRM", "hidden": 0, "is_query_report": 0, "link_count": 5},
+    {"type": "Link", "label": "Item (Katalog & Ulos)", "link_type": "DocType", "link_to": "Item", "hidden": 0},
+    {"type": "Link", "label": "Purchase Order", "link_type": "DocType", "link_to": "Purchase Order", "hidden": 0},
+    {"type": "Link", "label": "Work Order", "link_type": "DocType", "link_to": "Work Order", "hidden": 0},
+    {"type": "Link", "label": "Sabina Production Waste Entry", "link_type": "DocType", "link_to": "Sabina Production Waste Entry", "hidden": 0},
+    {"type": "Link", "label": "Sabina Piecework Payout", "link_type": "DocType", "link_to": "Sabina Piecework Payout", "hidden": 0},
+    {"type": "Card Break", "label": "Akuntansi & Laporan", "hidden": 0, "is_query_report": 0, "link_count": 4},
+    {"type": "Link", "label": "Payment Entry", "link_type": "DocType", "link_to": "Payment Entry", "hidden": 0},
+    {"type": "Link", "label": "Sales Invoice", "link_type": "DocType", "link_to": "Sales Invoice", "hidden": 0},
+    {"type": "Link", "label": "Sabina HPP Per Order", "link_type": "Report", "link_to": "Sabina HPP Per Order", "is_query_report": 1, "hidden": 0},
+    {"type": "Link", "label": "Sabina Reseller Receivables", "link_type": "Report", "link_to": "Sabina Reseller Receivables", "is_query_report": 1, "hidden": 0}
+  ],
+  "charts": [],
+  "number_cards": [],
+  "quick_lists": [],
+  "roles": []
 }

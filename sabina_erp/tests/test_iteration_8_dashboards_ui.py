@@ -38,7 +38,9 @@ class TestIteration8DashboardsAndWcag(unittest.TestCase):
     def test_workspace_and_dashboard_page_json_valid(self):
         ws = json.loads((MODULE_DIR / "workspace" / "sabina_erp" / "sabina_erp.json").read_text(encoding="utf-8"))
         pg = json.loads((MODULE_DIR / "page" / "sabina_dashboard" / "sabina_dashboard.json").read_text(encoding="utf-8"))
-        self.assertEqual(ws["label"], "SABINA ERP")
+        self.assertEqual(ws["title"], "SABINA ERP")
+        self.assertTrue(ws.get("content"))
+        self.assertIsInstance(json.loads(ws["content"]), list)
         self.assertGreaterEqual(len(ws["shortcuts"]), 8)
         self.assertEqual(pg["page_name"], "sabina-dashboard")
 
