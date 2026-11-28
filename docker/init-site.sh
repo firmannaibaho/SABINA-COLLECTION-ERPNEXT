@@ -7,9 +7,12 @@ ADMIN_PASSWORD="${ADMIN_PASSWORD:-SabinaAdmin#2026}"
 
 cd /home/frappe/frappe-bench
 
+# Ensure sites/apps.txt has clean newline-separated entries (prevents erpnextsabina_erp concat)
+printf "frappe\nerpnext\nsabina_erp\n" > /home/frappe/frappe-bench/sites/apps.txt
+
 # Configure common site settings for Docker services
 bench set-config -g db_host db
-bench set-config -g db_port 3306
+bench set-config -gp db_port 3306
 bench set-config -g redis_cache redis://redis-cache:6379
 bench set-config -g redis_queue redis://redis-queue:6379
 bench set-config -g redis_socketio redis://redis-queue:6379
