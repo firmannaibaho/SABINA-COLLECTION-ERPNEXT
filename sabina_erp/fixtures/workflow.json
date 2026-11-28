@@ -12,7 +12,7 @@
       {"state": "Sample Sent", "doc_status": "0", "allow_edit": "Sabina Admin"},
       {"state": "Sample Revision", "doc_status": "0", "allow_edit": "Sabina Admin"},
       {"state": "Sample Approved", "doc_status": "1", "allow_edit": "Sabina Owner"},
-      {"state": "Rejected", "doc_status": "2", "allow_edit": "Sabina Owner"}
+      {"state": "Rejected", "doc_status": "0", "allow_edit": "Sabina Owner"}
     ],
     "transitions": [
       {"state": "Pending Sample", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Admin"},
@@ -34,7 +34,7 @@
       {"state": "Draft", "doc_status": "0", "allow_edit": "Sabina Admin"},
       {"state": "Pending Owner Approval", "doc_status": "0", "allow_edit": "Sabina Owner"},
       {"state": "Approved", "doc_status": "1", "allow_edit": "Sabina Owner"},
-      {"state": "Rejected", "doc_status": "2", "allow_edit": "Sabina Owner"}
+      {"state": "Rejected", "doc_status": "0", "allow_edit": "Sabina Owner"}
     ],
     "transitions": [
       {"state": "Draft", "action": "Submit for Owner Approval", "next_state": "Pending Owner Approval", "allowed": "Sabina Admin", "condition": "doc.grand_total > 5000000"},
