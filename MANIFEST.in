@@ -1,0 +1,18 @@
+include MANIFEST.in
+include requirements.txt
+include *.json
+include *.md
+include *.py
+include *.txt
+recursive-include sabina_erp *.css
+recursive-include sabina_erp *.csv
+recursive-include sabina_erp *.html
+recursive-include sabina_erp *.ico
+recursive-include sabina_erp *.js
+recursive-include sabina_erp *.json
+recursive-include sabina_erp *.md
+recursive-include sabina_erp *.png
+recursive-include sabina_erp *.py
+recursive-include sabina_erp *.svg
+recursive-include sabina_erp *.txt
+recursive-exclude sabina_erp *.pyc

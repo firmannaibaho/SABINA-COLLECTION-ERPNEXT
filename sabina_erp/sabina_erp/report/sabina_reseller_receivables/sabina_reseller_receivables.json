@@ -1,0 +1,14 @@
+{
+  "doctype": "Report",
+  "name": "Sabina Reseller Receivables",
+  "report_name": "Sabina Reseller Receivables",
+  "ref_doctype": "Sales Invoice",
+  "report_type": "Script Report",
+  "is_standard": "Yes",
+  "module": "Sabina ERP",
+  "roles": [
+    {"role": "Sabina Owner"},
+    {"role": "Sabina Admin"},
+    {"role": "Sabina Auditor"}
+  ]
+}

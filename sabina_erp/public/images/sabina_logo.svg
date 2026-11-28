@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 40" role="img" aria-label="SABINA ERP Logo">
+  <rect width="36" height="36" x="2" y="2" rx="8" fill="#0D5550"/>
+  <path d="M10 14 L20 8 L30 14 L20 20 Z" fill="#FAF7F0"/>
+  <path d="M10 26 L20 20 L30 26 L20 32 Z" fill="#B9684D"/>
+  <text x="48" y="26" font-family="Inter, system-ui, sans-serif" font-size="18" font-weight="700" fill="#FAF7F0" letter-spacing="1">SABINA ERP</text>
+</svg>

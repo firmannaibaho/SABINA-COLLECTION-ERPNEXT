@@ -1,0 +1,118 @@
+services:
+  db:
+    image: mariadb:10.6
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+      - --skip-innodb-read-only-compressed
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-sabina_root_2026}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD:-sabina_root_2026}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis-cache:
+    image: redis:6.2-alpine
+    restart: unless-stopped
+
+  redis-queue:
+    image: redis:6.2-alpine
+    restart: unless-stopped
+
+  configurator:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        ERPNEXT_VERSION: ${ERPNEXT_VERSION:-v15}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_started
+      redis-queue:
+        condition: service_started
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ..:/home/frappe/frappe-bench/apps/sabina_erp
+    environment:
+      SITE_NAME: ${SITE_NAME:-sabina.localhost}
+      DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-sabina_root_2026}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-SabinaAdmin#2026}
+    entrypoint: ["bash", "/home/frappe/frappe-bench/apps/sabina_erp/docker/init-site.sh"]
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        ERPNEXT_VERSION: ${ERPNEXT_VERSION:-v15}
+    restart: unless-stopped
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ..:/home/frappe/frappe-bench/apps/sabina_erp
+
+  frontend:
+    image: frappe/erpnext:${ERPNEXT_VERSION:-v15}
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - websocket
+    command: ["nginx-entrypoint.sh"]
+    environment:
+      BACKEND: backend:8000
+      SOCKETIO: websocket:9000
+      FRAPPE_SITE_NAME_HEADER: ${SITE_NAME:-sabina.localhost}
+    ports:
+      - "${HTTP_PORT:-8080}:8080"
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+
+  websocket:
+    image: frappe/erpnext:${ERPNEXT_VERSION:-v15}
+    restart: unless-stopped
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+    command: ["node", "/home/frappe/frappe-bench/apps/frappe/socketio.js"]
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+
+  queue-short:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+    command: ["bench", "worker", "--queue", "short,default"]
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ..:/home/frappe/frappe-bench/apps/sabina_erp
+
+  scheduler:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      configurator:
+        condition: service_completed_successfully
+    command: ["bench", "schedule"]
+    volumes:
+      - sites:/home/frappe/frappe-bench/sites
+      - ..:/home/frappe/frappe-bench/apps/sabina_erp
+
+volumes:
+  db-data:
+  sites:

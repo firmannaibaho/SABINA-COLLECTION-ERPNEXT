@@ -1,0 +1,54 @@
+{
+  "doctype": "DocType",
+  "name": "Sabina Piecework Payout Item",
+  "module": "Sabina ERP",
+  "istable": 1,
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "work_order_ref",
+    "item_tas",
+    "qty_selesai",
+    "tarif_upah_per_unit",
+    "total_upah"
+  ],
+  "fields": [
+    {
+      "fieldname": "work_order_ref",
+      "fieldtype": "Link",
+      "label": "Work Order",
+      "options": "Work Order",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "item_tas",
+      "fieldtype": "Link",
+      "label": "Model Tas",
+      "options": "Item",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "qty_selesai",
+      "fieldtype": "Int",
+      "label": "Qty Selesai (QC Passed)",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "tarif_upah_per_unit",
+      "fieldtype": "Currency",
+      "label": "Tarif Upah / Unit (IDR)",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "total_upah",
+      "fieldtype": "Currency",
+      "label": "Total Upah (IDR)",
+      "in_list_view": 1,
+      "read_only": 1
+    }
+  ]
+}

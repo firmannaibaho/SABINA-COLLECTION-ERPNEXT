@@ -1,0 +1,22 @@
+{
+  "doctype": "Workspace",
+  "name": "Sabina ERP",
+  "label": "SABINA ERP",
+  "title": "SABINA ERP",
+  "module": "Sabina ERP",
+  "icon": "retail",
+  "is_hidden": 0,
+  "public": 1,
+  "shortcuts": [
+    {"label": "Executive Dashboard", "type": "Page", "link_to": "sabina-dashboard", "color": "Green"},
+    {"label": "Sales Order", "type": "DocType", "link_to": "Sales Order", "color": "Green"},
+    {"label": "Sample Approval (ACC)", "type": "DocType", "link_to": "Sabina Sample Approval", "color": "Orange"},
+    {"label": "Work Order", "type": "DocType", "link_to": "Work Order", "color": "Blue"},
+    {"label": "Production Waste", "type": "DocType", "link_to": "Sabina Production Waste Entry", "color": "Yellow"},
+    {"label": "Piecework Payout", "type": "DocType", "link_to": "Sabina Piecework Payout", "color": "Purple"},
+    {"label": "Purchase Order", "type": "DocType", "link_to": "Purchase Order", "color": "Cyan"},
+    {"label": "Delivery Note", "type": "DocType", "link_to": "Delivery Note", "color": "Grey"},
+    {"label": "HPP Per Order Report", "type": "Report", "link_to": "Sabina HPP Per Order", "color": "Red"},
+    {"label": "Reseller Receivables", "type": "Report", "link_to": "Sabina Reseller Receivables", "color": "Orange"}
+  ]
+}

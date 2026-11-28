@@ -1,0 +1,185 @@
+{
+  "doctype": "DocType",
+  "name": "Sabina Sample Approval",
+  "module": "Sabina ERP",
+  "autoname": "naming_series:",
+  "is_submittable": 1,
+  "track_changes": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "naming_series",
+    "sales_order_ref",
+    "customer",
+    "column_break_1",
+    "model_tas_custom",
+    "varian_ulos",
+    "status_persetujuan",
+    "section_spec",
+    "catatan_spesifikasi",
+    "foto_prototipe_depan",
+    "foto_prototipe_dalam",
+    "section_delivery",
+    "ekspedisi_sampel",
+    "nomor_resi_sampel",
+    "tanggal_kirim_sampel",
+    "section_review",
+    "catatan_revisi_klien",
+    "disetujui_oleh",
+    "tanggal_disetujui"
+  ],
+  "fields": [
+    {
+      "fieldname": "naming_series",
+      "fieldtype": "Select",
+      "label": "Series",
+      "options": "SMP-.YYYY.-.#####",
+      "default": "SMP-.YYYY.-.#####",
+      "reqd": 1
+    },
+    {
+      "fieldname": "sales_order_ref",
+      "fieldtype": "Link",
+      "label": "Sales Order",
+      "options": "Sales Order",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "label": "Customer",
+      "options": "Customer",
+      "fetch_from": "sales_order_ref.customer",
+      "in_list_view": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "column_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "model_tas_custom",
+      "fieldtype": "Data",
+      "label": "Model Tas Custom",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "varian_ulos",
+      "fieldtype": "Link",
+      "label": "Varian Kain Ulos",
+      "options": "Item"
+    },
+    {
+      "fieldname": "status_persetujuan",
+      "fieldtype": "Select",
+      "label": "Status Persetujuan Sampel",
+      "options": "Draft\nPending Sample\nSample Sent\nSample Revision\nSample Approved\nRejected",
+      "default": "Pending Sample",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "section_spec",
+      "fieldtype": "Section Break",
+      "label": "Spesifikasi & Foto Prototipe"
+    },
+    {
+      "fieldname": "catatan_spesifikasi",
+      "fieldtype": "Small Text",
+      "label": "Spesifikasi Custom Pelanggan"
+    },
+    {
+      "fieldname": "foto_prototipe_depan",
+      "fieldtype": "Attach Image",
+      "label": "Foto Prototipe Tampak Depan"
+    },
+    {
+      "fieldname": "foto_prototipe_dalam",
+      "fieldtype": "Attach Image",
+      "label": "Foto Prototipe Bagian Dalam"
+    },
+    {
+      "fieldname": "section_delivery",
+      "fieldtype": "Section Break",
+      "label": "Pengiriman Sampel ke Klien"
+    },
+    {
+      "fieldname": "ekspedisi_sampel",
+      "fieldtype": "Select",
+      "label": "Ekspedisi Sampel",
+      "options": "\nLion Parcel\nKargo\nKurir Lokal Medan\nDiambil Langsung"
+    },
+    {
+      "fieldname": "nomor_resi_sampel",
+      "fieldtype": "Data",
+      "label": "Nomor Resi Sampel"
+    },
+    {
+      "fieldname": "tanggal_kirim_sampel",
+      "fieldtype": "Date",
+      "label": "Tanggal Kirim Sampel"
+    },
+    {
+      "fieldname": "section_review",
+      "fieldtype": "Section Break",
+      "label": "Umpan Balik & Otorisasi ACC"
+    },
+    {
+      "fieldname": "catatan_revisi_klien",
+      "fieldtype": "Small Text",
+      "label": "Catatan Revisi Klien"
+    },
+    {
+      "fieldname": "disetujui_oleh",
+      "fieldtype": "Link",
+      "label": "Disetujui Oleh (Sabina Owner)",
+      "options": "User",
+      "read_only": 1
+    },
+    {
+      "fieldname": "tanggal_disetujui",
+      "fieldtype": "Datetime",
+      "label": "Tanggal Disetujui",
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Sabina Owner",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "submit": 1,
+      "cancel": 1,
+      "delete": 1
+    },
+    {
+      "role": "Sabina Admin",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "submit": 0,
+      "cancel": 0,
+      "delete": 0
+    },
+    {
+      "role": "Sabina Lead Tailor",
+      "read": 1,
+      "write": 0,
+      "create": 0,
+      "submit": 0,
+      "cancel": 0,
+      "delete": 0
+    },
+    {
+      "role": "Sabina Auditor",
+      "read": 1,
+      "write": 0,
+      "create": 0,
+      "submit": 0,
+      "cancel": 0,
+      "delete": 0
+    }
+  ]
+}

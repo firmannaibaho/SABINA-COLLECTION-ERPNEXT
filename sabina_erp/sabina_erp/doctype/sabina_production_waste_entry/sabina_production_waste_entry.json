@@ -1,0 +1,122 @@
+{
+  "doctype": "DocType",
+  "name": "Sabina Production Waste Entry",
+  "module": "Sabina ERP",
+  "autoname": "WST-.YYYY.-.#####",
+  "track_changes": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "work_order_ref",
+    "posting_date",
+    "jenis_limbah",
+    "varian_ulos_terkait",
+    "column_break_1",
+    "kuantitas_limbah",
+    "satuan",
+    "kondisi_limbah",
+    "tindakan_lanjut",
+    "catatan"
+  ],
+  "fields": [
+    {
+      "fieldname": "work_order_ref",
+      "fieldtype": "Link",
+      "label": "Work Order",
+      "options": "Work Order",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "posting_date",
+      "fieldtype": "Date",
+      "label": "Tanggal Pencatatan",
+      "default": "Today",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "jenis_limbah",
+      "fieldtype": "Select",
+      "label": "Jenis Limbah",
+      "options": "Potongan Kain Ulos\nPerca Kulit Asli\nPerca Kulit Sintetis\nPerca Kanvas/Drill\nSisa Karung Laminating",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "varian_ulos_terkait",
+      "fieldtype": "Link",
+      "label": "Varian Ulos Terkait",
+      "options": "Item"
+    },
+    {
+      "fieldname": "column_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "kuantitas_limbah",
+      "fieldtype": "Float",
+      "label": "Kuantitas Limbah",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "satuan",
+      "fieldtype": "Select",
+      "label": "Satuan",
+      "options": "Kg\nMeter\nLembar Kecil",
+      "default": "Kg",
+      "reqd": 1
+    },
+    {
+      "fieldname": "kondisi_limbah",
+      "fieldtype": "Select",
+      "label": "Kondisi Limbah",
+      "options": "Layak Pakai untuk Aksesori/Dompet\nAfval/Hancur",
+      "default": "Layak Pakai untuk Aksesori/Dompet",
+      "reqd": 1
+    },
+    {
+      "fieldname": "tindakan_lanjut",
+      "fieldtype": "Select",
+      "label": "Tindakan Lanjut",
+      "options": "Disimpan di Gudang Sisa\nDibuang",
+      "default": "Disimpan di Gudang Sisa",
+      "reqd": 1
+    },
+    {
+      "fieldname": "catatan",
+      "fieldtype": "Small Text",
+      "label": "Catatan"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Sabina Owner",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 1
+    },
+    {
+      "role": "Sabina Admin",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 0
+    },
+    {
+      "role": "Sabina Lead Tailor",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 0
+    },
+    {
+      "role": "Sabina Auditor",
+      "read": 1,
+      "write": 0,
+      "create": 0,
+      "delete": 0
+    }
+  ]
+}

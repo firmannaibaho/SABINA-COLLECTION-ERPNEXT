@@ -1,0 +1,46 @@
+[
+  {
+    "doctype": "Workflow",
+    "name": "Sabina Sample Approval Workflow",
+    "workflow_name": "Sabina Sample Approval Workflow",
+    "document_type": "Sabina Sample Approval",
+    "is_active": 1,
+    "send_email_alert": 1,
+    "workflow_state_field": "status_persetujuan",
+    "states": [
+      {"state": "Pending Sample", "doc_status": "0", "allow_edit": "Sabina Admin"},
+      {"state": "Sample Sent", "doc_status": "0", "allow_edit": "Sabina Admin"},
+      {"state": "Sample Revision", "doc_status": "0", "allow_edit": "Sabina Admin"},
+      {"state": "Sample Approved", "doc_status": "1", "allow_edit": "Sabina Owner"},
+      {"state": "Rejected", "doc_status": "2", "allow_edit": "Sabina Owner"}
+    ],
+    "transitions": [
+      {"state": "Pending Sample", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Admin"},
+      {"state": "Sample Sent", "action": "Request Revision", "next_state": "Sample Revision", "allowed": "Sabina Admin"},
+      {"state": "Sample Revision", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Admin"},
+      {"state": "Sample Sent", "action": "Approve Sample", "next_state": "Sample Approved", "allowed": "Sabina Owner"},
+      {"state": "Sample Sent", "action": "Reject", "next_state": "Rejected", "allowed": "Sabina Owner"}
+    ]
+  },
+  {
+    "doctype": "Workflow",
+    "name": "Sabina Purchase Order Approval",
+    "workflow_name": "Sabina Purchase Order Approval",
+    "document_type": "Purchase Order",
+    "is_active": 1,
+    "send_email_alert": 1,
+    "workflow_state_field": "workflow_state",
+    "states": [
+      {"state": "Draft", "doc_status": "0", "allow_edit": "Sabina Admin"},
+      {"state": "Pending Owner Approval", "doc_status": "0", "allow_edit": "Sabina Owner"},
+      {"state": "Approved", "doc_status": "1", "allow_edit": "Sabina Owner"},
+      {"state": "Rejected", "doc_status": "2", "allow_edit": "Sabina Owner"}
+    ],
+    "transitions": [
+      {"state": "Draft", "action": "Submit for Owner Approval", "next_state": "Pending Owner Approval", "allowed": "Sabina Admin", "condition": "doc.grand_total > 5000000"},
+      {"state": "Draft", "action": "Approve", "next_state": "Approved", "allowed": "Sabina Admin", "condition": "doc.grand_total <= 5000000"},
+      {"state": "Pending Owner Approval", "action": "Approve", "next_state": "Approved", "allowed": "Sabina Owner"},
+      {"state": "Pending Owner Approval", "action": "Reject", "next_state": "Rejected", "allowed": "Sabina Owner"}
+    ]
+  }
+]

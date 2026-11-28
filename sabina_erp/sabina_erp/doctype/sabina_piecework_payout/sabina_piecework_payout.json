@@ -1,0 +1,172 @@
+{
+  "doctype": "DocType",
+  "name": "Sabina Piecework Payout",
+  "module": "Sabina ERP",
+  "autoname": "naming_series:",
+  "is_submittable": 1,
+  "track_changes": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "naming_series",
+    "penjahit",
+    "tanggal_pembayaran",
+    "column_break_1",
+    "periode_mulai",
+    "periode_selesai",
+    "metode_pembayaran",
+    "section_rincian",
+    "rincian_pengerjaan",
+    "section_total",
+    "total_qty_selesai",
+    "total_nominal_upah",
+    "column_break_qc",
+    "qc_verified_by",
+    "status_pembayaran",
+    "journal_entry_ref"
+  ],
+  "fields": [
+    {
+      "fieldname": "naming_series",
+      "fieldtype": "Select",
+      "label": "Series",
+      "options": "PWV-.YYYY.-.#####",
+      "default": "PWV-.YYYY.-.#####",
+      "reqd": 1
+    },
+    {
+      "fieldname": "penjahit",
+      "fieldtype": "Link",
+      "label": "Penjahit Borongan",
+      "options": "Employee",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "tanggal_pembayaran",
+      "fieldtype": "Date",
+      "label": "Tanggal Pembayaran",
+      "default": "Today",
+      "in_list_view": 1,
+      "reqd": 1
+    },
+    {
+      "fieldname": "column_break_1",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "periode_mulai",
+      "fieldtype": "Date",
+      "label": "Periode Mulai",
+      "reqd": 1
+    },
+    {
+      "fieldname": "periode_selesai",
+      "fieldtype": "Date",
+      "label": "Periode Selesai",
+      "reqd": 1
+    },
+    {
+      "fieldname": "metode_pembayaran",
+      "fieldtype": "Select",
+      "label": "Metode Pembayaran",
+      "options": "Kas Tunai Sabina\nTransfer Bank",
+      "default": "Kas Tunai Sabina",
+      "reqd": 1
+    },
+    {
+      "fieldname": "section_rincian",
+      "fieldtype": "Section Break",
+      "label": "Rincian Hasil Jahit (Lolos QC)"
+    },
+    {
+      "fieldname": "rincian_pengerjaan",
+      "fieldtype": "Table",
+      "label": "Rincian Pengerjaan",
+      "options": "Sabina Piecework Payout Item",
+      "reqd": 1
+    },
+    {
+      "fieldname": "section_total",
+      "fieldtype": "Section Break",
+      "label": "Ringkasan & Verifikasi QC"
+    },
+    {
+      "fieldname": "total_qty_selesai",
+      "fieldtype": "Int",
+      "label": "Total Unit Selesai",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "total_nominal_upah",
+      "fieldtype": "Currency",
+      "label": "Total Nominal Upah (IDR)",
+      "read_only": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "column_break_qc",
+      "fieldtype": "Column Break"
+    },
+    {
+      "fieldname": "qc_verified_by",
+      "fieldtype": "Link",
+      "label": "QC Verified By (Lead Tailor / Owner)",
+      "options": "User"
+    },
+    {
+      "fieldname": "status_pembayaran",
+      "fieldtype": "Select",
+      "label": "Status Pembayaran",
+      "options": "Draft\nMenunggu Pembayaran\nDibayar\nDibatalkan",
+      "default": "Draft",
+      "in_list_view": 1,
+      "read_only": 1
+    },
+    {
+      "fieldname": "journal_entry_ref",
+      "fieldtype": "Link",
+      "label": "Journal Entry Reference",
+      "options": "Journal Entry",
+      "read_only": 1
+    }
+  ],
+  "permissions": [
+    {
+      "role": "Sabina Owner",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "submit": 1,
+      "cancel": 1,
+      "delete": 1
+    },
+    {
+      "role": "Sabina Admin",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "submit": 1,
+      "cancel": 0,
+      "delete": 0
+    },
+    {
+      "role": "Sabina Lead Tailor",
+      "read": 1,
+      "write": 1,
+      "create": 0,
+      "submit": 0,
+      "cancel": 0,
+      "delete": 0
+    },
+    {
+      "role": "Sabina Auditor",
+      "read": 1,
+      "write": 0,
+      "create": 0,
+      "submit": 0,
+      "cancel": 0,
+      "delete": 0
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "doctype": "Page",
+  "name": "sabina-dashboard",
+  "page_name": "sabina-dashboard",
+  "title": "SABINA ERP Executive Dashboard",
+  "module": "Sabina ERP",
+  "standard": "Yes",
+  "roles": [
+    {"role": "Sabina Owner"},
+    {"role": "Sabina Admin"},
+    {"role": "Sabina Auditor"}
+  ]
+}

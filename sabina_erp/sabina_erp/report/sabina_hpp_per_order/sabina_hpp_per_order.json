@@ -1,0 +1,13 @@
+{
+  "doctype": "Report",
+  "name": "Sabina HPP Per Order",
+  "report_name": "Sabina HPP Per Order",
+  "ref_doctype": "Work Order",
+  "report_type": "Script Report",
+  "is_standard": "Yes",
+  "module": "Sabina ERP",
+  "roles": [
+    {"role": "Sabina Owner"},
+    {"role": "Sabina Auditor"}
+  ]
+}

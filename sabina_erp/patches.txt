@@ -1,0 +1,5 @@
+[pre_model_sync]
+# Patches run before doctype schema sync
+
+[post_model_sync]
+# Patches run after doctype schema sync

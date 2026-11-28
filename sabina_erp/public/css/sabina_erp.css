@@ -1,0 +1,95 @@
+/*
+ * SABINA ERP — Visual Identity & Accessible Theme
+ * Inspired by Batak Ulos Craftsmanship & Modern Enterprise Clarity
+ * WCAG 2.1 Level AA Compliant Contrast Palette
+ */
+
+:root {
+    --sabina-deep-teal: #0D5550;
+    --sabina-deep-teal-hover: #093E3A;
+    --sabina-terracotta: #B9684D;
+    --sabina-terracotta-dark: #944D36;
+    --sabina-warm-cream: #FAF7F0;
+    --sabina-charcoal: #292B2A;
+    --sabina-soft-gray: #EAE8E2;
+    --sabina-white: #FFFFFF;
+
+    /* Semantic Status Colors (WCAG AA on light bg) */
+    --sabina-success: #156B45;
+    --sabina-warning: #9A5500;
+    --sabina-danger: #A61C1C;
+    --sabina-info: #0D5550;
+
+    /* Frappe Token Overrides */
+    --primary: var(--sabina-deep-teal);
+    --btn-primary: var(--sabina-deep-teal);
+    --bg-color: var(--sabina-warm-cream);
+    --fg-color: var(--sabina-white);
+    --text-color: var(--sabina-charcoal);
+    --border-color: var(--sabina-soft-gray);
+}
+
+/* Navbar Branding */
+.navbar {
+    background-color: var(--sabina-deep-teal) !important;
+    border-bottom: 3px solid var(--sabina-terracotta);
+}
+
+.navbar .navbar-brand,
+.navbar .nav-link,
+.navbar .breadcrumbs a {
+    color: var(--sabina-warm-cream) !important;
+}
+
+/* Primary Buttons */
+.btn-primary {
+    background-color: var(--sabina-deep-teal) !important;
+    border-color: var(--sabina-deep-teal) !important;
+    color: var(--sabina-white) !important;
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+    background-color: var(--sabina-deep-teal-hover) !important;
+    border-color: var(--sabina-deep-teal-hover) !important;
+}
+
+/* WCAG 2.1 AA Focus Visibility */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid var(--sabina-terracotta) !important;
+    outline-offset: 2px;
+}
+
+/* Minimum Touch Targets (44x44px) on Mobile/Tablet */
+@media (max-width: 991px) {
+    .btn,
+    .nav-link,
+    .form-control {
+        min-height: 44px;
+    }
+}
+
+/* Workspace Cards */
+.widget.number-widget-box,
+.widget.shortcut-widget-box,
+.widget.links-widget-box {
+    background-color: var(--sabina-white);
+    border: 1px solid var(--sabina-soft-gray);
+    border-radius: 10px;
+    box-shadow: 0 1px 3px rgba(41, 43, 42, 0.06);
+}
+
+.widget.number-widget-box .widget-head .widget-title {
+    color: var(--sabina-charcoal);
+    font-weight: 600;
+}
+
+.widget.number-widget-box .number {
+    color: var(--sabina-deep-teal);
+    font-variant-numeric: tabular-nums;
+}
