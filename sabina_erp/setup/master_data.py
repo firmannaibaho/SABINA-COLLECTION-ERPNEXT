@@ -93,6 +93,7 @@ def seed_all():
     if not frappe or not getattr(frappe, "db", None):
         return {"status": "skipped", "reason": "No active Frappe DB session"}
 
+    _ensure_workflow_masters()
     _ensure_uoms()
     _ensure_customer_groups()
     _ensure_price_lists()
@@ -105,6 +106,30 @@ def seed_all():
     return {"status": "ok", "catalog_count": len(CATALOG_PRODUCTS), "raw_material_count": len(RAW_MATERIALS)}
 
 
+def _ensure_workflow_masters():
+    states = [
+        ("Draft", ""),
+        ("Pending Sample", "Warning"),
+        ("Sample Sent", "Info"),
+        ("Sample Revision", "Warning"),
+        ("Sample Approved", "Success"),
+        ("Pending Owner Approval", "Warning"),
+        ("Approved", "Success"),
+        ("Rejected", "Danger"),
+    ]
+    for name, style in states:
+        if not frappe.db.exists("Workflow State", name):
+            frappe.get_doc({"doctype": "Workflow State", "workflow_state_name": name, "style": style}).insert(
+                ignore_permissions=True
+            )
+    actions = ["Send Sample", "Request Revision", "Approve Sample", "Submit for Owner Approval", "Approve", "Reject"]
+    for action in actions:
+        if not frappe.db.exists("Workflow Action Master", action):
+            frappe.get_doc({"doctype": "Workflow Action Master", "workflow_action_name": action}).insert(
+                ignore_permissions=True
+            )
+
+
 def _ensure_uoms():
     for uom in ("Lembar", "Feet", "Meter", "Set", "Unit", "Kg", "Lembar Kecil"):
         if not frappe.db.exists("UOM", uom):
@@ -112,6 +137,10 @@ def _ensure_uoms():
 
 
 def _ensure_customer_groups():
+    if not frappe.db.exists("Customer Group", "All Customer Groups"):
+        frappe.get_doc(
+            {"doctype": "Customer Group", "customer_group_name": "All Customer Groups", "is_group": 1}
+        ).insert(ignore_permissions=True)
     for group in CUSTOMER_GROUPS:
         if not frappe.db.exists("Customer Group", group):
             frappe.get_doc(
@@ -120,12 +149,18 @@ def _ensure_customer_groups():
 
 
 def _ensure_price_lists():
+    if frappe.db.exists("Currency", "IDR"):
+        frappe.db.set_value("Currency", "IDR", "enabled", 1)
     for pl in PRICE_LISTS:
         if not frappe.db.exists("Price List", pl["price_list_name"]):
             frappe.get_doc({"doctype": "Price List", **pl}).insert(ignore_permissions=True)
 
 
 def _ensure_item_groups():
+    if not frappe.db.exists("Item Group", "All Item Groups"):
+        frappe.get_doc(
+            {"doctype": "Item Group", "item_group_name": "All Item Groups", "is_group": 1}
+        ).insert(ignore_permissions=True)
     for group in ITEM_GROUPS:
         if not frappe.db.exists("Item Group", group):
             frappe.get_doc(
@@ -210,6 +245,10 @@ def _ensure_raw_materials():
 
 
 def _ensure_suppliers():
+    if not frappe.db.exists("Supplier Group", "All Supplier Groups"):
+        frappe.get_doc(
+            {"doctype": "Supplier Group", "supplier_group_name": "All Supplier Groups", "is_group": 1}
+        ).insert(ignore_permissions=True)
     for sup in SUPPLIERS:
         if not frappe.db.exists("Supplier", sup["supplier_name"]):
             frappe.get_doc(

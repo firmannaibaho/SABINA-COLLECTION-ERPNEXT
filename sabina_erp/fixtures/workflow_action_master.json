@@ -1,0 +1,8 @@
+[
+  {"doctype": "Workflow Action Master", "name": "Send Sample", "workflow_action_name": "Send Sample"},
+  {"doctype": "Workflow Action Master", "name": "Request Revision", "workflow_action_name": "Request Revision"},
+  {"doctype": "Workflow Action Master", "name": "Approve Sample", "workflow_action_name": "Approve Sample"},
+  {"doctype": "Workflow Action Master", "name": "Submit for Owner Approval", "workflow_action_name": "Submit for Owner Approval"},
+  {"doctype": "Workflow Action Master", "name": "Approve", "workflow_action_name": "Approve"},
+  {"doctype": "Workflow Action Master", "name": "Reject", "workflow_action_name": "Reject"}
+]

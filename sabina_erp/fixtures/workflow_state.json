@@ -1,0 +1,10 @@
+[
+  {"doctype": "Workflow State", "name": "Draft", "workflow_state_name": "Draft", "style": ""},
+  {"doctype": "Workflow State", "name": "Pending Sample", "workflow_state_name": "Pending Sample", "style": "Warning"},
+  {"doctype": "Workflow State", "name": "Sample Sent", "workflow_state_name": "Sample Sent", "style": "Info"},
+  {"doctype": "Workflow State", "name": "Sample Revision", "workflow_state_name": "Sample Revision", "style": "Warning"},
+  {"doctype": "Workflow State", "name": "Sample Approved", "workflow_state_name": "Sample Approved", "style": "Success"},
+  {"doctype": "Workflow State", "name": "Pending Owner Approval", "workflow_state_name": "Pending Owner Approval", "style": "Warning"},
+  {"doctype": "Workflow State", "name": "Approved", "workflow_state_name": "Approved", "style": "Success"},
+  {"doctype": "Workflow State", "name": "Rejected", "workflow_state_name": "Rejected", "style": "Danger"}
+]
