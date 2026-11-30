@@ -115,6 +115,15 @@ def seed_demo_transactions() -> dict:
 
 
 def _ensure_demo_customers() -> int:
+    if not frappe.db.exists("Territory", "All Territories"):
+        frappe.get_doc({"doctype": "Territory", "territory_name": "All Territories", "is_group": 1}).insert(
+            ignore_permissions=True
+        )
+    if not frappe.db.exists("Territory", "Medan"):
+        frappe.get_doc(
+            {"doctype": "Territory", "territory_name": "Medan", "parent_territory": "All Territories", "is_group": 0}
+        ).insert(ignore_permissions=True)
+
     count = 0
     for c in DEMO_CUSTOMERS:
         if not frappe.db.exists("Customer", c["customer_name"]):
@@ -123,7 +132,7 @@ def _ensure_demo_customers() -> int:
                     "doctype": "Customer",
                     "customer_type": "Company" if c["custom_tipe_kemitraan"] == "Instansi B2B" else "Individual",
                     "customer_group": c["custom_tipe_kemitraan"],
-                    "territory": "All Territories",
+                    "territory": "Medan",
                     **c,
                 }
             )
@@ -230,6 +239,7 @@ def _ensure_demo_sales_orders(company: str) -> int:
     if frappe.db.count("Sales Order", {"docstatus": ["<", 2]}) >= 4:
         return 0
 
+    fg_wh = frappe.db.get_value("Warehouse", {"warehouse_name": "Gudang Produk Jadi", "company": company}) or frappe.db.get_value("Warehouse", {"company": company, "is_group": 0})
     specs = [
         ("Bank Sumut Medan", "Offline Workshop", "CAT-012", 100, 150000, 1, "100x Tas Seminar Drill + Ulos Sadum + Bordir Logo Bank Sumut", "Sample Approved", 4500000),
         ("Hotel Santika Premiere Medan", "WhatsApp", "CAT-003", 60, 225000, 1, "60x Tas Suvenir VIP Ulos Ragihidup + Tag Hotel Santika", "Pending Sample", 0),
@@ -239,6 +249,9 @@ def _ensure_demo_sales_orders(company: str) -> int:
     ]
     created = 0
     for cust, ch, item, qty, rate, is_custom, spec_txt, smp_status, dp_paid in specs:
+        item_row = {"item_code": item, "qty": qty, "rate": rate}
+        if fg_wh:
+            item_row["warehouse"] = fg_wh
         so = frappe.get_doc(
             {
                 "doctype": "Sales Order",
@@ -251,7 +264,7 @@ def _ensure_demo_sales_orders(company: str) -> int:
                 "custom_status_sampel": smp_status,
                 "custom_dp_paid_amount": dp_paid,
                 "custom_owner_approved": 1,
-                "items": [{"item_code": item, "qty": qty, "rate": rate}],
+                "items": [item_row],
             }
         )
         so.insert(ignore_permissions=True)
@@ -263,12 +276,16 @@ def _ensure_demo_purchase_orders(company: str) -> int:
     if frappe.db.count("Purchase Order", {"docstatus": ["<", 2]}) >= 2:
         return 0
 
+    rm_wh = frappe.db.get_value("Warehouse", {"warehouse_name": "Gudang Bahan Baku Ulos", "company": company}) or frappe.db.get_value("Warehouse", {"company": company, "is_group": 0})
     pos = [
         ("Pengrajin Ulos Tarutung", "RM-ULOS-RAGIHIDUP", 26, 250000, 1),  # Rp 6.5M (Owner approval demo)
         ("Toko Sumber Makmur Medan", "RM-KANVAS", 40, 42000, 0),          # Rp 1.68M (Admin allowed)
     ]
     created = 0
     for sup, item, qty, rate, owner_ok in pos:
+        item_row = {"item_code": item, "qty": qty, "rate": rate}
+        if rm_wh:
+            item_row["warehouse"] = rm_wh
         po = frappe.get_doc(
             {
                 "doctype": "Purchase Order",
@@ -276,7 +293,7 @@ def _ensure_demo_purchase_orders(company: str) -> int:
                 "supplier": sup,
                 "schedule_date": add_days(today(), 5),
                 "custom_owner_approved": owner_ok,
-                "items": [{"item_code": item, "qty": qty, "rate": rate}],
+                "items": [item_row],
             }
         )
         po.insert(ignore_permissions=True)

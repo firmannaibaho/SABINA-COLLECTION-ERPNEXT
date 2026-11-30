@@ -249,13 +249,26 @@ def _ensure_suppliers():
         frappe.get_doc(
             {"doctype": "Supplier Group", "supplier_group_name": "All Supplier Groups", "is_group": 1}
         ).insert(ignore_permissions=True)
+
+    # Create non-group (leaf) Supplier Groups for ERPNext v15 validation
+    for leaf_group in ("Pengrajin Ulos Daerah", "Toko Bahan Medan", "Ekspedisi & Kargo"):
+        if not frappe.db.exists("Supplier Group", leaf_group):
+            frappe.get_doc(
+                {
+                    "doctype": "Supplier Group",
+                    "supplier_group_name": leaf_group,
+                    "parent_supplier_group": "All Supplier Groups",
+                    "is_group": 0,
+                }
+            ).insert(ignore_permissions=True)
+
     for sup in SUPPLIERS:
         if not frappe.db.exists("Supplier", sup["supplier_name"]):
             frappe.get_doc(
                 {
                     "doctype": "Supplier",
                     "supplier_name": sup["supplier_name"],
-                    "supplier_group": "All Supplier Groups",
+                    "supplier_group": sup["category"],
                     "custom_supplier_category": sup["category"],
                     "custom_default_lead_time_days": sup["lead_time"],
                 }
