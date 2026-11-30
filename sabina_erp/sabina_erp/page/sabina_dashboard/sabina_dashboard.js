@@ -24,6 +24,16 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
 
     const $root = $(`
         <div class="sabina-dash-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <a class="btn btn-sm sabina-btn-primary" href="/app/sabina-erp">&larr; Workspace SABINA ERP</a>
+                    <a class="btn btn-sm btn-default" href="/app/home">ERPNext Home (All Modules)</a>
+                    <a class="btn btn-sm btn-default" href="/app/sales-order">Sales Order</a>
+                    <a class="btn btn-sm btn-default" href="/app/work-order">Work Order</a>
+                    <a class="btn btn-sm btn-default" href="/app/purchase-order">Purchase Order</a>
+                    <a class="btn btn-sm btn-default" href="/app/item">Katalog &amp; Ulos</a>
+                </div>
+            </div>
             <div role="tablist" aria-label="Modul SABINA ERP" class="sabina-tabs"></div>
             <div id="sabina-dash-panel" role="tabpanel" aria-live="polite"></div>
         </div>

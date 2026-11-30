@@ -76,6 +76,7 @@ services:
       - "${HTTP_PORT:-8080}:8080"
     volumes:
       - sites:/home/frappe/frappe-bench/sites
+      - ..:/home/frappe/frappe-bench/apps/sabina_erp:ro
 
   websocket:
     image: frappe/erpnext:${ERPNEXT_VERSION:-v15}
@@ -86,6 +87,7 @@ services:
     command: ["node", "/home/frappe/frappe-bench/apps/frappe/socketio.js"]
     volumes:
       - sites:/home/frappe/frappe-bench/sites
+      - ..:/home/frappe/frappe-bench/apps/sabina_erp:ro
 
   queue-short:
     build:
