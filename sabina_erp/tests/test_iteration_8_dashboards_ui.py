@@ -6,8 +6,15 @@ import json
 import pathlib
 import unittest
 
-from sabina_erp.api.dashboards import get_accounting_dashboard
+from sabina_erp.api.dashboards import (
+    get_accounting_dashboard,
+    get_crm_dashboard,
+    get_hrm_dashboard,
+    get_sales_dashboard,
+    get_scm_dashboard,
+)
 from sabina_erp.controllers.crm import SabinaValidationError
+from sabina_erp.setup.demo_data import DEMO_CUSTOMERS, DEMO_USERS
 
 MODULE_DIR = pathlib.Path(__file__).resolve().parents[1] / "sabina_erp"
 
@@ -54,6 +61,28 @@ class TestIteration8DashboardsAndWcag(unittest.TestCase):
         auditor_res = get_accounting_dashboard(user_roles=["Sabina Auditor"])
         self.assertIn("net_profit", owner_res)
         self.assertIn("net_cash_flow", auditor_res)
+
+    def test_figma_bab_iv_dashboard_parity_contracts(self):
+        crm = get_crm_dashboard()
+        scm = get_scm_dashboard()
+        hrm = get_hrm_dashboard()
+        sales = get_sales_dashboard()
+        self.assertIn("b2b_radar", crm)
+        self.assertIn("customers_directory", crm)
+        self.assertIn("reorder_alerts", scm)
+        self.assertIn("recent_pos", scm)
+        self.assertIn("latest_payout", hrm)
+        self.assertIn("capacity_utilization_pct", hrm)
+        self.assertIn("kanban_orders", sales)
+        self.assertIn("channel_sales", sales)
+        self.assertIn("recent_deliveries", sales)
+
+        js_src = (MODULE_DIR / "page" / "sabina_dashboard" / "sabina_dashboard.js").read_text(encoding="utf-8")
+        for marker in ("INOVASI CRM", "INOVASI SCM", "INOVASI HRM", "INOVASI MARKETING", "ArrowRight", "sabina-kanban"):
+            self.assertIn(marker, js_src, f"Missing Bab IV UI element '{marker}' in sabina_dashboard.js")
+
+        self.assertGreaterEqual(len(DEMO_CUSTOMERS), 6)
+        self.assertEqual(len(DEMO_USERS), 4)
 
 
 if __name__ == "__main__":
