@@ -8,15 +8,19 @@ import unittest
 
 from sabina_erp.setup.master_data import (
     CATALOG_PRODUCTS,
+    COMPANY_PROFILE,
     CUSTOMER_GROUPS,
     PRICE_LISTS,
     RAW_MATERIALS,
     SUPPLIERS,
     WORKFORCE,
+    build_letterhead_footer_html,
+    build_letterhead_html,
 )
 from sabina_erp.setup.permissions import PERMISSION_MATRIX
 
 FIXTURES_DIR = pathlib.Path(__file__).resolve().parents[1] / "fixtures"
+PUBLIC_DIR = pathlib.Path(__file__).resolve().parents[1] / "public"
 
 
 class TestIteration2MasterDataAndPermissions(unittest.TestCase):
@@ -36,12 +40,49 @@ class TestIteration2MasterDataAndPermissions(unittest.TestCase):
 
     def test_twelve_standard_catalog_products_and_pricing_tiers(self):
         self.assertEqual(len(CATALOG_PRODUCTS), 12)
+        rm_codes = {rm["item_code"] for rm in RAW_MATERIALS}
+        expected_names = {
+            "Totebag Simanis",
+            "Amena Bag",
+            "Tas Gemoy Ragihidup",
+            "Layla Bag",
+            "Maha Bag Etnik",
+            "Tas Ulos Sadum",
+            "Tas Serut Ulos",
+            "Clutch Ayu",
+            "Sling Bag Ulos Mini",
+            "Tas Lily",
+            "Tas Ijo",
+            "Totebag Bulan",
+        }
+        self.assertEqual({p["item_name"] for p in CATALOG_PRODUCTS}, expected_names)
         for p in CATALOG_PRODUCTS:
             self.assertGreaterEqual(p["retail"], 135000)
             self.assertLessEqual(p["retail"], 375000)
             self.assertLess(p["reseller"], p["retail"])
             self.assertLess(p["dropship"], p["retail"])
             self.assertGreater(p["piecework"], 0)
+            # Verify BOM items reference valid raw materials
+            self.assertGreaterEqual(len(p["bom_items"]), 3)
+            for rm_code, qty in p["bom_items"]:
+                self.assertIn(rm_code, rm_codes, f"Invalid BOM raw material {rm_code} on {p['item_code']}")
+                self.assertGreater(qty, 0)
+            # Verify real studio product photo exists in public/images/products/
+            rel_img = p["image"].replace("/assets/sabina_erp/", "")
+            img_path = PUBLIC_DIR / rel_img
+            self.assertTrue(img_path.exists(), f"Missing product photo {img_path}")
+            self.assertGreater(img_path.stat().st_size, 10_000)
+
+    def test_official_company_profile_and_print_letterhead(self):
+        self.assertEqual(COMPANY_PROFILE["established_year"], 2017)
+        self.assertIn("Jl. Pelajar No. 52", COMPANY_PROFILE["full_address"])
+        self.assertEqual(COMPANY_PROFILE["whatsapp"], "0812-7392-635")
+        self.assertEqual(COMPANY_PROFILE["instagram"], "@sabina.collection")
+        header_html = build_letterhead_html()
+        footer_html = build_letterhead_footer_html()
+        for expected in ("SABINA COLLECTION", "2017", "Jl. Pelajar No. 52", "0812-7392-635", "@sabina.collection", "sabinacollection & homemade product"):
+            self.assertIn(expected, header_html)
+        self.assertIn("Jl. Pelajar No. 52", footer_html)
 
     def test_ulos_variants_and_lead_time_3_to_5_days(self):
         ulos_items = [rm for rm in RAW_MATERIALS if rm["group"] == "Bahan Baku Kain Ulos"]

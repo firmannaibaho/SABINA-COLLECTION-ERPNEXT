@@ -241,10 +241,10 @@ def _ensure_demo_sales_orders(company: str) -> int:
 
     fg_wh = frappe.db.get_value("Warehouse", {"warehouse_name": "Gudang Produk Jadi", "company": company}) or frappe.db.get_value("Warehouse", {"company": company, "is_group": 0})
     specs = [
-        ("Bank Sumut Medan", "Offline Workshop", "CAT-012", 100, 150000, 1, "100x Tas Seminar Drill + Ulos Sadum + Bordir Logo Bank Sumut", "Sample Approved", 4500000),
-        ("Hotel Santika Premiere Medan", "WhatsApp", "CAT-003", 60, 225000, 1, "60x Tas Suvenir VIP Ulos Ragihidup + Tag Hotel Santika", "Pending Sample", 0),
-        ("Dinas Pariwisata Sumut", "Offline Workshop", "CAT-008", 80, 260000, 1, "80x Clutch Mandailing Gold Edisi HUT Sumut", "Sample Sent", 0),
-        ("Butik Etnik Medan", "WhatsApp", "CAT-005", 5, 320000, 0, "", "Not Required", 0),
+        ("Bank Sumut Medan", "Offline Workshop", "CAT-012", 100, 150000, 1, "100x Totebag Bulan Custom Drill + Ulos Tarutung + Bordir Logo Bank Sumut", "Sample Approved", 4500000),
+        ("Hotel Santika Premiere Medan", "WhatsApp", "CAT-003", 60, 200000, 1, "60x Tas Gemoy Ragihidup Suvenir VIP + Tag Hotel Santika", "Pending Sample", 0),
+        ("Dinas Pariwisata Sumut", "Offline Workshop", "CAT-008", 80, 275000, 1, "80x Clutch Ayu Edisi HUT Sumut + Box Eksklusif", "Sample Sent", 0),
+        ("Butik Etnik Medan", "WhatsApp", "CAT-005", 5, 300000, 0, "", "Not Required", 0),
         ("Rina Siahaan", "Instagram", "CAT-001", 3, 135000, 0, "", "Not Required", 405000),
     ]
     created = 0

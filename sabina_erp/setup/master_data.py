@@ -14,6 +14,25 @@ except ImportError:  # pragma: no cover
 COMPANY_NAME = "Sabina Collection"
 COMPANY_ABBR = "SC"
 
+# Official Brand & Storefront Profile (Source: Sabina Collection Official Catalogue PDF)
+COMPANY_PROFILE = {
+    "company_name": COMPANY_NAME,
+    "abbr": COMPANY_ABBR,
+    "established_year": 2017,
+    "tagline": "Perpaduan Tas Modern & Kain Tenun Ulos Batak",
+    "address_line1": "Jl. Pelajar No. 52, Teladan Timur",
+    "city": "Medan Kota, Medan",
+    "state": "Sumatera Utara",
+    "country": "Indonesia",
+    "full_address": "Jl. Pelajar No. 52, Teladan Timur, Medan Kota, Medan, Sumatera Utara",
+    "whatsapp": "0812-7392-635",
+    "phone_e164": "+628127392635",
+    "instagram": "@sabina.collection",
+    "facebook": "sabinacollection & homemade product",
+    "logo_path": "/assets/sabina_erp/images/sabina_logo.svg",
+    "letter_head_name": "Sabina Collection Official",
+}
+
 CUSTOMER_GROUPS = ["Retail", "Reseller", "Dropshipper", "Instansi B2B"]
 
 PRICE_LISTS = [
@@ -39,20 +58,224 @@ WAREHOUSES = [
     "Gudang Sisa Limbah",
 ]
 
-# 12 Standard Catalog Products (Rp 135.000 - Rp 375.000)
+# 12 Official Standard Catalog Products (Source: Sabina Collection Official Catalogue PDF, Rp 135.000 - Rp 375.000)
 CATALOG_PRODUCTS = [
-    {"item_code": "CAT-001", "item_name": "Totebag Simanis", "ulos": "Ulos Sadum", "dim": "35 x 10 x 30 cm", "retail": 135000, "reseller": 115000, "dropship": 122000, "piecework": 25000},
-    {"item_code": "CAT-002", "item_name": "Amena Bag", "ulos": "Ulos Mangiring", "dim": "28 x 12 x 22 cm", "retail": 185000, "reseller": 158000, "dropship": 168000, "piecework": 32000},
-    {"item_code": "CAT-003", "item_name": "Tas Gemoy Ragihidup", "ulos": "Ulos Ragihidup", "dim": "30 x 14 x 24 cm", "retail": 225000, "reseller": 192000, "dropship": 205000, "piecework": 38000},
-    {"item_code": "CAT-004", "item_name": "Layla Bag", "ulos": "Ulos Mandailing", "dim": "32 x 12 x 25 cm", "retail": 245000, "reseller": 210000, "dropship": 222000, "piecework": 40000},
-    {"item_code": "CAT-005", "item_name": "Maha Bag Etnik", "ulos": "Ulos Ragihidup", "dim": "36 x 15 x 28 cm", "retail": 375000, "reseller": 320000, "dropship": 340000, "piecework": 65000},
-    {"item_code": "CAT-006", "item_name": "Slingbag Sadum Klasik", "ulos": "Ulos Sadum", "dim": "22 x 8 x 16 cm", "retail": 165000, "reseller": 140000, "dropship": 150000, "piecework": 28000},
-    {"item_code": "CAT-007", "item_name": "Pouch Ulos Mangiring", "ulos": "Ulos Mangiring", "dim": "24 x 6 x 15 cm", "retail": 140000, "reseller": 118000, "dropship": 126000, "piecework": 22000},
-    {"item_code": "CAT-008", "item_name": "Clutch Mandailing Gold", "ulos": "Ulos Mandailing", "dim": "26 x 5 x 14 cm", "retail": 260000, "reseller": 220000, "dropship": 235000, "piecework": 42000},
-    {"item_code": "CAT-009", "item_name": "Ransel Etnik Hande-Hande", "ulos": "Ulos Hande-Hande", "dim": "32 x 14 x 40 cm", "retail": 340000, "reseller": 290000, "dropship": 310000, "piecework": 55000},
-    {"item_code": "CAT-010", "item_name": "Handbag Tarutung Premium", "ulos": "Ulos Tarutung", "dim": "34 x 13 x 26 cm", "retail": 355000, "reseller": 302000, "dropship": 322000, "piecework": 60000},
-    {"item_code": "CAT-011", "item_name": "Shopper Bag Kanvas Ulos", "ulos": "Ulos Sadum", "dim": "38 x 12 x 34 cm", "retail": 195000, "reseller": 166000, "dropship": 176000, "piecework": 30000},
-    {"item_code": "CAT-012", "item_name": "Tas Seminar Drill Ulos", "ulos": "Ulos Mangiring", "dim": "36 x 9 x 28 cm", "retail": 150000, "reseller": 125000, "dropship": 135000, "piecework": 24000},
+    {
+        "item_code": "CAT-001",
+        "item_name": "Totebag Simanis",
+        "ulos": "Ulos Tarutung",
+        "dim": "30 x 40 x 10 cm",
+        "materials": "Drill + Ulos Tarutung + Inner Kain Lapis",
+        "retail": 135000,
+        "reseller": 115000,
+        "dropship": 122000,
+        "piecework": 25000,
+        "image": "/assets/sabina_erp/images/products/cat-001-totebag-simanis.jpg",
+        "bom_items": [
+            ("RM-DRILL", 0.6),
+            ("RM-ULOS-TARUTUNG", 0.15),
+            ("RM-INNER-LINING", 0.5),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
+    {
+        "item_code": "CAT-002",
+        "item_name": "Amena Bag",
+        "ulos": "Ulos Mandailing",
+        "dim": "32 x 20 x 10 cm",
+        "materials": "Kanvas Kombinasi Ulos Mandailing",
+        "retail": 185000,
+        "reseller": 158000,
+        "dropship": 168000,
+        "piecework": 32000,
+        "image": "/assets/sabina_erp/images/products/cat-002-amena-bag.jpg",
+        "bom_items": [
+            ("RM-KANVAS", 0.55),
+            ("RM-ULOS-MANDAILING", 0.2),
+            ("RM-INNER-LINING", 0.4),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
+    {
+        "item_code": "CAT-003",
+        "item_name": "Tas Gemoy Ragihidup",
+        "ulos": "Ulos Mangiring",
+        "dim": "23 x 10 x 18 cm",
+        "materials": "Kulit Sintetis + Ulos Mangiring + Inner Kain Lapis",
+        "retail": 200000,
+        "reseller": 170000,
+        "dropship": 180000,
+        "piecework": 36000,
+        "image": "/assets/sabina_erp/images/products/cat-003-tas-gemoy-ragihidup.jpg",
+        "bom_items": [
+            ("RM-KULIT-SINTETIS", 0.45),
+            ("RM-ULOS-MANGIRING", 0.25),
+            ("RM-INNER-LINING", 0.4),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
+    {
+        "item_code": "CAT-004",
+        "item_name": "Layla Bag",
+        "ulos": "Ulos Hande-Hande",
+        "dim": "32 x 10 x 12 cm",
+        "materials": "Ulos Hande-Hande + Kombinasi Kulit",
+        "retail": 375000,
+        "reseller": 320000,
+        "dropship": 340000,
+        "piecework": 65000,
+        "image": "/assets/sabina_erp/images/products/cat-004-layla-bag.jpg",
+        "bom_items": [
+            ("RM-ULOS-HANDE", 0.35),
+            ("RM-KULIT-SAPI", 1.5),
+            ("RM-INNER-LINING", 0.45),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
+    {
+        "item_code": "CAT-005",
+        "item_name": "Maha Bag Etnik",
+        "ulos": "Ulos Sadum",
+        "dim": "20 x 30 x 12 cm",
+        "materials": "Karung Laminating + Handle Kulit Sapi + Inner Lapis Kain",
+        "retail": 350000,
+        "reseller": 300000,
+        "dropship": 315000,
+        "piecework": 60000,
+        "image": "/assets/sabina_erp/images/products/cat-005-maha-bag-etnik.jpg",
+        "bom_items": [
+            ("RM-KARUNG-LAM", 0.6),
+            ("RM-KULIT-SAPI", 1.0),
+            ("RM-ULOS-SADUM", 0.15),
+            ("RM-INNER-LINING", 0.5),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
+    {
+        "item_code": "CAT-006",
+        "item_name": "Tas Ulos Sadum",
+        "ulos": "Ulos Sadum",
+        "dim": "23 x 10 x 18 cm",
+        "materials": "Kulit Sintetis + Ulos Sadum Lama",
+        "retail": 200000,
+        "reseller": 170000,
+        "dropship": 180000,
+        "piecework": 36000,
+        "image": "/assets/sabina_erp/images/products/cat-006-tas-ulos-sadum.jpg",
+        "bom_items": [
+            ("RM-KULIT-SINTETIS", 0.45),
+            ("RM-ULOS-SADUM", 0.25),
+            ("RM-INNER-LINING", 0.4),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
+    {
+        "item_code": "CAT-007",
+        "item_name": "Tas Serut Ulos",
+        "ulos": "Ulos Sadum",
+        "dim": "25 x 20 x 15 cm",
+        "materials": "Ulos Sadum Lama + Kulit Sintetis",
+        "retail": 270000,
+        "reseller": 230000,
+        "dropship": 245000,
+        "piecework": 45000,
+        "image": "/assets/sabina_erp/images/products/cat-007-tas-serut-ulos.jpg",
+        "bom_items": [
+            ("RM-ULOS-SADUM", 0.35),
+            ("RM-KULIT-SINTETIS", 0.5),
+            ("RM-INNER-LINING", 0.45),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
+    {
+        "item_code": "CAT-008",
+        "item_name": "Clutch Ayu",
+        "ulos": "Ulos Mandailing",
+        "dim": "18 x 32 cm",
+        "materials": "Kulit Sintetis + Kain Tenun Ulos",
+        "retail": 275000,
+        "reseller": 235000,
+        "dropship": 248000,
+        "piecework": 44000,
+        "image": "/assets/sabina_erp/images/products/cat-008-clutch-ayu.jpg",
+        "bom_items": [
+            ("RM-KULIT-SINTETIS", 0.4),
+            ("RM-ULOS-MANDAILING", 0.25),
+            ("RM-INNER-LINING", 0.35),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
+    {
+        "item_code": "CAT-009",
+        "item_name": "Sling Bag Ulos Mini",
+        "ulos": "Ulos Hande-Hande",
+        "dim": "20 x 20 x 12 cm",
+        "materials": "Ulos Hande-Hande + Kulit",
+        "retail": 300000,
+        "reseller": 255000,
+        "dropship": 270000,
+        "piecework": 50000,
+        "image": "/assets/sabina_erp/images/products/cat-009-sling-bag-ulos-mini.jpg",
+        "bom_items": [
+            ("RM-ULOS-HANDE", 0.3),
+            ("RM-KULIT-SAPI", 1.0),
+            ("RM-INNER-LINING", 0.35),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
+    {
+        "item_code": "CAT-010",
+        "item_name": "Tas Lily",
+        "ulos": "Ulos Hande-Hande",
+        "dim": "25 x 15 x 10 cm",
+        "materials": "Kain Ulos Hande-Hande + Kulit Sintetis + Inner Kain Lapis",
+        "retail": 215000,
+        "reseller": 183000,
+        "dropship": 194000,
+        "piecework": 38000,
+        "image": "/assets/sabina_erp/images/products/cat-010-tas-lily.jpg",
+        "bom_items": [
+            ("RM-ULOS-HANDE", 0.25),
+            ("RM-KULIT-SINTETIS", 0.45),
+            ("RM-INNER-LINING", 0.4),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
+    {
+        "item_code": "CAT-011",
+        "item_name": "Tas Ijo",
+        "ulos": "Ulos Hande-Hande",
+        "dim": "20 x 24 x 10 cm",
+        "materials": "Bahan Ulos Hande-Hande",
+        "retail": 185000,
+        "reseller": 158000,
+        "dropship": 168000,
+        "piecework": 34000,
+        "image": "/assets/sabina_erp/images/products/cat-011-tas-ijo.jpg",
+        "bom_items": [
+            ("RM-ULOS-HANDE", 0.3),
+            ("RM-INNER-LINING", 0.4),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
+    {
+        "item_code": "CAT-012",
+        "item_name": "Totebag Bulan",
+        "ulos": "Ulos Tarutung",
+        "dim": "30 x 35 x 12 cm",
+        "materials": "Drill + Ulos Tarutung + Inner Kain Lapis",
+        "retail": 150000,
+        "reseller": 128000,
+        "dropship": 135000,
+        "piecework": 26000,
+        "image": "/assets/sabina_erp/images/products/cat-012-totebag-bulan.jpg",
+        "bom_items": [
+            ("RM-DRILL", 0.6),
+            ("RM-ULOS-TARUTUNG", 0.15),
+            ("RM-INNER-LINING", 0.5),
+            ("RM-AKSESORIS-SET", 1.0),
+        ],
+    },
 ]
 
 # Raw Materials (Ulos fabrics + Supporting materials) with 3-5 day lead time & reorder thresholds
@@ -99,9 +322,11 @@ def seed_all():
     _ensure_price_lists()
     _ensure_item_groups()
     _ensure_warehouses()
-    _ensure_catalog_items_and_prices()
     _ensure_raw_materials()
+    _ensure_catalog_items_and_prices()
+    _ensure_catalog_boms()
     _ensure_suppliers()
+    _ensure_company_profile_and_letterhead()
     frappe.db.commit()
     return {"status": "ok", "catalog_count": len(CATALOG_PRODUCTS), "raw_material_count": len(RAW_MATERIALS)}
 
@@ -181,6 +406,11 @@ def _ensure_warehouses():
 
 def _ensure_catalog_items_and_prices():
     for prod in CATALOG_PRODUCTS:
+        description = (
+            f"<b>{prod['item_name']}</b> &mdash; Sabina Collection (Est. {COMPANY_PROFILE['established_year']})<br>"
+            f"Dimensi: {prod['dim']}<br>"
+            f"Komposisi Bahan: {prod['materials']}"
+        )
         if not frappe.db.exists("Item", prod["item_code"]):
             frappe.get_doc(
                 {
@@ -190,12 +420,32 @@ def _ensure_catalog_items_and_prices():
                     "item_group": "Tas Katalog Ritel",
                     "stock_uom": "Unit",
                     "is_stock_item": 1,
+                    "standard_rate": prod["retail"],
+                    "image": prod["image"],
+                    "description": description,
                     "custom_is_catalog_product": 1,
                     "custom_jenis_ulos": prod["ulos"],
                     "custom_dimensi_tas": prod["dim"],
                     "custom_piecework_rate": prod["piecework"],
                 }
             ).insert(ignore_permissions=True)
+        else:
+            # Synchronize existing catalog Item with official Sabina Collection PDF catalogue
+            frappe.db.set_value(
+                "Item",
+                prod["item_code"],
+                {
+                    "item_name": prod["item_name"],
+                    "standard_rate": prod["retail"],
+                    "image": prod["image"],
+                    "description": description,
+                    "custom_is_catalog_product": 1,
+                    "custom_jenis_ulos": prod["ulos"],
+                    "custom_dimensi_tas": prod["dim"],
+                    "custom_piecework_rate": prod["piecework"],
+                },
+                update_modified=False,
+            )
 
         _upsert_item_price(prod["item_code"], "Standard Selling (Retail)", prod["retail"])
         _upsert_item_price(prod["item_code"], "Reseller Price List", prod["reseller"])
@@ -203,7 +453,10 @@ def _ensure_catalog_items_and_prices():
 
 
 def _upsert_item_price(item_code: str, price_list: str, rate: float):
-    if not frappe.db.exists("Item Price", {"item_code": item_code, "price_list": price_list}):
+    existing = frappe.db.get_value(
+        "Item Price", {"item_code": item_code, "price_list": price_list}, "name"
+    )
+    if not existing:
         frappe.get_doc(
             {
                 "doctype": "Item Price",
@@ -213,6 +466,51 @@ def _upsert_item_price(item_code: str, price_list: str, rate: float):
                 "currency": "IDR",
             }
         ).insert(ignore_permissions=True)
+    else:
+        frappe.db.set_value("Item Price", existing, "price_list_rate", rate, update_modified=False)
+
+
+def _ensure_catalog_boms():
+    """Create & submit default Bill of Materials (BOM) for all 12 catalog products if not present."""
+    company = _get_default_company()
+    if not company:
+        return
+    currency = frappe.db.get_value("Company", company, "default_currency") or "IDR"
+    rm_lookup = {rm["item_code"]: rm for rm in RAW_MATERIALS}
+
+    for prod in CATALOG_PRODUCTS:
+        if frappe.db.exists("BOM", {"item": prod["item_code"], "docstatus": 1, "is_active": 1}):
+            continue
+        bom_items = []
+        for rm_code, qty in prod.get("bom_items", []):
+            rm = rm_lookup.get(rm_code)
+            if not rm or not frappe.db.exists("Item", rm_code):
+                continue
+            bom_items.append(
+                {
+                    "item_code": rm_code,
+                    "qty": qty,
+                    "uom": rm["uom"],
+                    "rate": rm["valuation"],
+                }
+            )
+        if not bom_items:
+            continue
+        bom = frappe.get_doc(
+            {
+                "doctype": "BOM",
+                "item": prod["item_code"],
+                "company": company,
+                "quantity": 1,
+                "currency": currency,
+                "is_active": 1,
+                "is_default": 1,
+                "rm_cost_as_per": "Valuation Rate",
+                "items": bom_items,
+            }
+        )
+        bom.insert(ignore_permissions=True)
+        bom.submit()
 
 
 def _ensure_raw_materials():
@@ -271,6 +569,122 @@ def _ensure_suppliers():
                     "supplier_group": sup["category"],
                     "custom_supplier_category": sup["category"],
                     "custom_default_lead_time_days": sup["lead_time"],
+                }
+            ).insert(ignore_permissions=True)
+
+
+def build_letterhead_html() -> str:
+    """Official print header HTML for Sabina Collection (Invoice, Delivery Note, PO, Voucher Upah)."""
+    p = COMPANY_PROFILE
+    return (
+        '<div style="display:flex;align-items:center;justify-content:space-between;'
+        'border-bottom:2px solid #0D5550;padding-bottom:10px;margin-bottom:14px;'
+        'font-family:Inter,Arial,sans-serif;color:#292B2A;">'
+        '<div style="display:flex;align-items:center;gap:12px;">'
+        f'<img src="{p["logo_path"]}" alt="Sabina Collection" style="height:44px;width:auto;" />'
+        '<div>'
+        f'<div style="font-size:16px;font-weight:700;color:#0D5550;letter-spacing:0.4px;">'
+        f'{p["company_name"].upper()}</div>'
+        f'<div style="font-size:10.5px;color:#B9684D;font-weight:600;">'
+        f'Est. {p["established_year"]} &bull; {p["tagline"]}</div>'
+        '</div>'
+        '</div>'
+        '<div style="text-align:right;font-size:10px;line-height:1.45;color:#5A5E5C;">'
+        f'<div><b>Workshop &amp; Galeri:</b> {p["full_address"]}</div>'
+        f'<div><b>WhatsApp:</b> {p["whatsapp"]} &bull; <b>IG:</b> {p["instagram"]}</div>'
+        f'<div><b>Facebook:</b> {p["facebook"]}</div>'
+        '</div>'
+        '</div>'
+    )
+
+
+def build_letterhead_footer_html() -> str:
+    """Official print footer HTML for Sabina Collection."""
+    p = COMPANY_PROFILE
+    return (
+        '<div style="border-top:1px solid #EAE8E2;padding-top:6px;margin-top:12px;'
+        'text-align:center;font-family:Inter,Arial,sans-serif;font-size:9.5px;color:#5A5E5C;">'
+        f'<b>{p["company_name"]}</b> (Est. {p["established_year"]}) &mdash; {p["full_address"]} '
+        f'| WA {p["whatsapp"]} | IG {p["instagram"]} | FB {p["facebook"]}'
+        '</div>'
+    )
+
+
+def _ensure_company_profile_and_letterhead():
+    """Synchronize official Company contact profile, Medan Address, and default Print Letter Head."""
+    p = COMPANY_PROFILE
+    lh_name = p["letter_head_name"]
+    header_html = build_letterhead_html()
+    footer_html = build_letterhead_footer_html()
+
+    if frappe.db.exists("DocType", "Letter Head"):
+        if not frappe.db.exists("Letter Head", lh_name):
+            frappe.get_doc(
+                {
+                    "doctype": "Letter Head",
+                    "letter_head_name": lh_name,
+                    "source": "HTML",
+                    "content": header_html,
+                    "footer_source": "HTML",
+                    "footer": footer_html,
+                    "is_default": 1,
+                    "disabled": 0,
+                }
+            ).insert(ignore_permissions=True)
+        else:
+            frappe.db.set_value(
+                "Letter Head",
+                lh_name,
+                {
+                    "source": "HTML",
+                    "content": header_html,
+                    "footer_source": "HTML",
+                    "footer": footer_html,
+                    "is_default": 1,
+                    "disabled": 0,
+                },
+                update_modified=False,
+            )
+
+    if frappe.db.exists("DocType", "Print Settings"):
+        frappe.db.set_single_value("Print Settings", "with_letterhead", 1)
+
+    company = _get_default_company()
+    if not company:
+        return
+
+    frappe.db.set_value(
+        "Company",
+        company,
+        {
+            "default_letter_head": lh_name,
+            "phone_no": p["whatsapp"],
+            "company_description": (
+                f"{p['company_name']} (Est. {p['established_year']}) — {p['tagline']}. "
+                f"Workshop: {p['full_address']}. WhatsApp: {p['whatsapp']}, "
+                f"Instagram: {p['instagram']}, Facebook: {p['facebook']}."
+            ),
+        },
+        update_modified=False,
+    )
+
+    if frappe.db.exists("DocType", "Address"):
+        addr_title = f"{company} - Workshop Medan"
+        existing_addr = frappe.db.get_value("Address", {"address_title": addr_title}, "name")
+        if not existing_addr:
+            frappe.get_doc(
+                {
+                    "doctype": "Address",
+                    "address_title": addr_title,
+                    "address_type": "Office",
+                    "address_line1": p["address_line1"],
+                    "city": p["city"],
+                    "state": p["state"],
+                    "country": p["country"],
+                    "phone": p["whatsapp"],
+                    "is_primary_address": 1,
+                    "is_shipping_address": 1,
+                    "links": [{"link_doctype": "Company", "link_name": company}],
                 }
             ).insert(ignore_permissions=True)
 

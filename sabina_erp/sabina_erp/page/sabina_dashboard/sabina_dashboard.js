@@ -111,12 +111,19 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
                 <div class="sabina-sidebar-sep"></div>
                 <div class="sabina-sidebar-title">MODUL ERPNEXT</div>
                 <a class="sabina-nav-item" href="/app/sabina-erp">Workspace Shortcuts</a>
+                <a class="sabina-nav-item" href="/app/item/view/image?custom_is_catalog_product=1">Katalog Produk (12 Tas)</a>
                 <a class="sabina-nav-item" href="/app/sales-order">Sales Order</a>
                 <a class="sabina-nav-item" href="/app/sabina-sample-approval">Sample Approval (ACC)</a>
                 <a class="sabina-nav-item" href="/app/work-order">Manufaktur (Work Order)</a>
                 <a class="sabina-nav-item" href="/app/purchase-order">Purchase Order</a>
                 <a class="sabina-nav-item" href="/app/delivery-note">Delivery Note (AWB)</a>
                 <a class="sabina-nav-item" href="/app/home">Semua Modul ERPNext</a>
+                <div class="sabina-sidebar-sep"></div>
+                <div style="padding:4px 12px;font-size:11px;line-height:1.5;color:#5A5E5C;">
+                    <div style="font-weight:700;color:#0D5550;">Sabina Collection (Est. 2017)</div>
+                    <div>Jl. Pelajar No. 52, Medan Kota</div>
+                    <div>WA: 0812-7392-635 &bull; IG: @sabina.collection</div>
+                </div>
             </aside>
             <section id="sabina-main-panel" class="sabina-main" role="tabpanel" aria-live="polite"></section>
         </div>
