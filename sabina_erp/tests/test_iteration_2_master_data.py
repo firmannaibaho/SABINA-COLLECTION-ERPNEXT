@@ -99,7 +99,10 @@ class TestIteration2MasterDataAndPermissions(unittest.TestCase):
         self.assertGreaterEqual(len(freelance), 2)
 
     def test_segregation_of_duties_in_permission_matrix(self):
-        # Admin cannot edit Item Price or BOM or cancel Sales Invoice / Payment Entry
+        # Admin can read catalog Item & Item Price, but cannot modify master pricing/BOM or cancel financials
+        self.assertEqual(PERMISSION_MATRIX["Item"]["Sabina Admin"]["read"], 1)
+        self.assertEqual(PERMISSION_MATRIX["Item"]["Sabina Admin"]["write"], 0)
+        self.assertEqual(PERMISSION_MATRIX["Item"]["Sabina Owner"]["write"], 1)
         self.assertEqual(PERMISSION_MATRIX["Item Price"]["Sabina Admin"]["write"], 0)
         self.assertEqual(PERMISSION_MATRIX["BOM"]["Sabina Admin"]["write"], 0)
         self.assertEqual(PERMISSION_MATRIX["Sales Invoice"]["Sabina Admin"]["cancel"], 0)
