@@ -67,7 +67,10 @@ services:
     depends_on:
       - backend
       - websocket
-    command: ["nginx-entrypoint.sh"]
+    command:
+      - bash
+      - -c
+      - "ln -sfn /home/frappe/frappe-bench/apps/sabina_erp/sabina_erp/public /home/frappe/frappe-bench/assets/sabina_erp && exec nginx-entrypoint.sh"
     environment:
       BACKEND: backend:8000
       SOCKETIO: websocket:9000
