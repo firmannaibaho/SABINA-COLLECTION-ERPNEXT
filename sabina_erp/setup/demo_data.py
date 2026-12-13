@@ -109,6 +109,7 @@ def seed_demo_transactions() -> dict:
         "opening_stock": _ensure_opening_stock(company),
         "sales_orders": _ensure_demo_sales_orders(company),
         "purchase_orders": _ensure_demo_purchase_orders(company),
+        "piecework": _ensure_demo_piecework_data(company),
     }
     frappe.db.commit()
     return {"status": "ok", "company": company, "created": created}
@@ -299,3 +300,147 @@ def _ensure_demo_purchase_orders(company: str) -> int:
         po.insert(ignore_permissions=True)
         created += 1
     return created
+
+
+def seed_piecework_demo() -> dict:
+    """Standalone idempotent entrypoint to seed freelance tailor Work Orders & Piecework Payouts."""
+    if not frappe or not getattr(frappe, "db", None):
+        return {"status": "skipped"}
+    company = frappe.db.get_single_value("Global Defaults", "default_company")
+    if not company:
+        return {"status": "needs_setup_wizard"}
+    _ensure_employees(company)
+    _ensure_piecework_expense_account(company)
+    result = _ensure_demo_piecework_data(company)
+    frappe.db.commit()
+    return {"status": "ok", "company": company, **result}
+
+
+def _ensure_demo_piecework_data(company: str) -> dict:
+    """Seed realistic active Work Orders assigned to freelance tailors and Sabina Piecework Payout vouchers."""
+    wip_wh = (
+        frappe.db.get_value("Warehouse", {"warehouse_name": "Workshop Produksi", "company": company})
+        or frappe.db.get_value("Warehouse", {"company": company, "is_group": 0})
+    )
+    fg_wh = (
+        frappe.db.get_value("Warehouse", {"warehouse_name": "Gudang Produk Jadi", "company": company})
+        or wip_wh
+    )
+    src_wh = (
+        frappe.db.get_value("Warehouse", {"warehouse_name": "Gudang Bahan Baku Ulos", "company": company})
+        or wip_wh
+    )
+
+    emp_marni = frappe.db.get_value("Employee", {"employee_name": "Marni Br. Hutabarat (Penjahit Borongan)"}, "name")
+    emp_budi = frappe.db.get_value("Employee", {"employee_name": "Budi Santoso (Penjahit Borongan)"}, "name")
+    emp_togar = frappe.db.get_value("Employee", {"employee_name": "Togar Panggabean (Penjahit Borongan)"}, "name")
+
+    wo_created = []
+    if frappe.db.count("Work Order", {"docstatus": 1}) == 0:
+        wo_specs = [
+            # Marni: 35 + 20 = 55 units (> 45 cap -> 122.2% OVERLOADED high-season alert!)
+            ("CAT-012", 35, emp_marni),
+            ("CAT-001", 20, emp_marni),
+            # Budi: 24 + 12 = 36 units (80.0% optimal utilization)
+            ("CAT-005", 24, emp_budi),
+            ("CAT-004", 12, emp_budi),
+            # Togar: 15 units (33.3% available capacity)
+            ("CAT-008", 15, emp_togar),
+        ]
+        for item_code, qty, tailor_id in wo_specs:
+            bom_no = frappe.db.get_value("BOM", {"item": item_code, "docstatus": 1, "is_active": 1}, "name")
+            if not bom_no or not tailor_id:
+                continue
+            wo = frappe.get_doc(
+                {
+                    "doctype": "Work Order",
+                    "company": company,
+                    "production_item": item_code,
+                    "bom_no": bom_no,
+                    "qty": qty,
+                    "wip_warehouse": wip_wh,
+                    "fg_warehouse": fg_wh,
+                    "source_warehouse": src_wh,
+                    "planned_start_date": today(),
+                    "custom_penjahit_utama": tailor_id,
+                    "custom_is_sample_wo": 0,
+                }
+            )
+            wo.insert(ignore_permissions=True)
+            wo.submit()
+            wo_created.append(wo.name)
+
+    # Fetch Work Order references per item for Piecework Payouts
+    def _wo_for(item_code: str) -> str:
+        return frappe.db.get_value("Work Order", {"production_item": item_code, "docstatus": 1}, "name") or ""
+
+    payouts_created = []
+    if frappe.db.count("Sabina Piecework Payout", {"docstatus": ["<", 2]}) == 0:
+        qc_user = "tailor@sabinacollection.id" if frappe.db.exists("User", "tailor@sabinacollection.id") else "Administrator"
+        payout_specs = [
+            # 1. Submitted & Paid (with auto Cash Journal Entry): Marni Br. Hutabarat -> Rp 1.280.000
+            {
+                "penjahit": emp_marni,
+                "periode_mulai": add_days(today(), -7),
+                "periode_selesai": today(),
+                "tanggal_pembayaran": today(),
+                "qc_verified_by": qc_user,
+                "catatan": "Upah borongan minggu ini — lolos QC fisik Lead Tailor (Totebag Bulan & Totebag Simanis).",
+                "items": [
+                    {"work_order_ref": _wo_for("CAT-012"), "item_tas": "CAT-012", "qty_selesai": 30, "tarif_upah_per_unit": 26000},
+                    {"work_order_ref": _wo_for("CAT-001"), "item_tas": "CAT-001", "qty_selesai": 20, "tarif_upah_per_unit": 25000},
+                ],
+                "submit": True,
+            },
+            # 2. Submitted & Paid (with auto Cash Journal Entry): Budi Santoso -> Rp 1.240.000
+            {
+                "penjahit": emp_budi,
+                "periode_mulai": add_days(today(), -7),
+                "periode_selesai": today(),
+                "tanggal_pembayaran": today(),
+                "qc_verified_by": qc_user,
+                "catatan": "Upah borongan tas premium kulit sapi & Ulos — lolos QC fisik Lead Tailor.",
+                "items": [
+                    {"work_order_ref": _wo_for("CAT-005"), "item_tas": "CAT-005", "qty_selesai": 12, "tarif_upah_per_unit": 60000},
+                    {"work_order_ref": _wo_for("CAT-004"), "item_tas": "CAT-004", "qty_selesai": 8, "tarif_upah_per_unit": 65000},
+                ],
+                "submit": True,
+            },
+            # 3. Draft (Menunggu QC Lead Tailor): Togar Panggabean -> Rp 440.000
+            {
+                "penjahit": emp_togar,
+                "periode_mulai": add_days(today(), -5),
+                "periode_selesai": today(),
+                "tanggal_pembayaran": today(),
+                "qc_verified_by": "",
+                "catatan": "Menunggu verifikasi QC fisik oleh Lead Tailor sebelum pencairan kas tunai.",
+                "items": [
+                    {"work_order_ref": _wo_for("CAT-008"), "item_tas": "CAT-008", "qty_selesai": 10, "tarif_upah_per_unit": 44000},
+                ],
+                "submit": False,
+            },
+        ]
+        for spec in payout_specs:
+            if not spec["penjahit"]:
+                continue
+            rows = [r for r in spec["items"] if r["work_order_ref"]]
+            if not rows:
+                continue
+            pdoc = frappe.get_doc(
+                {
+                    "doctype": "Sabina Piecework Payout",
+                    "penjahit": spec["penjahit"],
+                    "periode_mulai": spec["periode_mulai"],
+                    "periode_selesai": spec["periode_selesai"],
+                    "tanggal_pembayaran": spec["tanggal_pembayaran"],
+                    "qc_verified_by": spec["qc_verified_by"],
+                    "catatan": spec["catatan"],
+                    "rincian_pengerjaan": rows,
+                }
+            )
+            pdoc.insert(ignore_permissions=True)
+            if spec["submit"]:
+                pdoc.submit()
+            payouts_created.append(pdoc.name)
+
+    return {"work_orders": wo_created, "piecework_payouts": payouts_created}

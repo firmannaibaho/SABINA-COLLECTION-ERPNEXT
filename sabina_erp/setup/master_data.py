@@ -306,8 +306,9 @@ WORKFORCE = [
     {"employee_name": "Sari Br. Siregar", "category": "Permanent", "specialty": "Admin Workshop & QC"},
     {"employee_name": "Rudianto Manalu", "category": "Permanent", "specialty": "Master Pattern & Cutting"},
     {"employee_name": "Dewi Br. Simanjuntak", "category": "Permanent", "specialty": "Finishing & Packaging"},
-    {"employee_name": "Budi Santoso (Penjahit Borongan)", "category": "Freelance Tailor", "specialty": "Tas Kulit Sapi & Ransel"},
+    {"employee_name": "Budi Santoso (Penjahit Borongan)", "category": "Freelance Tailor", "specialty": "Tas Kulit Sapi & Layla/Maha Bag"},
     {"employee_name": "Marni Br. Hutabarat (Penjahit Borongan)", "category": "Freelance Tailor", "specialty": "Totebag & Tas Seminar Ulos"},
+    {"employee_name": "Togar Panggabean (Penjahit Borongan)", "category": "Freelance Tailor", "specialty": "Clutch Ayu & Sling Bag Ulos"},
 ]
 
 

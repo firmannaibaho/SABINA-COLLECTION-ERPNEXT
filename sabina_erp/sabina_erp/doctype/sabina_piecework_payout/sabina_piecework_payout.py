@@ -84,8 +84,15 @@ def _post_piecework_journal_entry(doc) -> str | None:
     company = frappe.db.get_single_value("Global Defaults", "default_company")
     if not company:
         return None
+    currency = frappe.db.get_value("Company", company, "default_currency") or "IDR"
     expense_acc = frappe.db.get_value("Account", {"account_name": ["like", "%Upah Borongan%"], "company": company})
-    cash_acc = frappe.db.get_value("Account", {"account_type": "Cash", "company": company, "is_group": 0})
+    cash_acc = (
+        frappe.db.get_value(
+            "Account",
+            {"account_type": "Cash", "company": company, "is_group": 0, "account_currency": currency},
+        )
+        or frappe.db.get_value("Account", {"account_type": "Cash", "company": company, "is_group": 0})
+    )
     if not expense_acc or not cash_acc:
         return None
 
