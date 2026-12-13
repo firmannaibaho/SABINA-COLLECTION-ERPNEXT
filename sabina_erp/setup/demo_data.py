@@ -81,10 +81,8 @@ DEMO_CUSTOMERS = [
 ]
 
 DEMO_USERS = [
-    {"email": "owner@sabinacollection.id", "first_name": "Sabina", "last_name": "Owner", "role": "Sabina Owner"},
-    {"email": "admin@sabinacollection.id", "first_name": "Sari", "last_name": "Admin", "role": "Sabina Admin"},
-    {"email": "tailor@sabinacollection.id", "first_name": "Rudianto", "last_name": "Lead Tailor", "role": "Sabina Lead Tailor"},
-    {"email": "auditor@sabinacollection.id", "first_name": "Tim", "last_name": "Auditor", "role": "Sabina Auditor"},
+    {"email": "owner@sabinacollection.id", "first_name": "Pemilik Usaha", "last_name": "Sabina Collection", "role": "Sabina Owner"},
+    {"email": "admin@sabinacollection.id", "first_name": "Admin Operasional", "last_name": "Sabina Collection", "role": "Sabina Admin"},
 ]
 
 
@@ -376,7 +374,7 @@ def _ensure_demo_piecework_data(company: str) -> dict:
 
     payouts_created = []
     if frappe.db.count("Sabina Piecework Payout", {"docstatus": ["<", 2]}) == 0:
-        qc_user = "tailor@sabinacollection.id" if frappe.db.exists("User", "tailor@sabinacollection.id") else "Administrator"
+        qc_user = "owner@sabinacollection.id" if frappe.db.exists("User", "owner@sabinacollection.id") else "Administrator"
         payout_specs = [
             # 1. Submitted & Paid (with auto Cash Journal Entry): Marni Br. Hutabarat -> Rp 1.280.000
             {

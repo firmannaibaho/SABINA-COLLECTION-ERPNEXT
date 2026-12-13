@@ -400,7 +400,7 @@
     "options": "Permanent\nFreelance Tailor",
     "default": "Permanent",
     "reqd": 1,
-    "insert_after": "employment_type",
+    "insert_after": "status",
     "module": "Sabina ERP"
   },
   {

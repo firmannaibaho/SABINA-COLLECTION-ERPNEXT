@@ -82,7 +82,8 @@ class TestIteration8DashboardsAndWcag(unittest.TestCase):
             self.assertIn(marker, js_src, f"Missing Bab IV UI element '{marker}' in sabina_dashboard.js")
 
         self.assertGreaterEqual(len(DEMO_CUSTOMERS), 6)
-        self.assertEqual(len(DEMO_USERS), 4)
+        self.assertEqual(len(DEMO_USERS), 2)
+        self.assertEqual({u["role"] for u in DEMO_USERS}, {"Sabina Owner", "Sabina Admin"})
 
 
 if __name__ == "__main__":

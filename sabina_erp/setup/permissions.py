@@ -66,6 +66,21 @@ PERMISSION_MATRIX: dict[str, dict[str, dict[str, int]]] = {
         "Sabina Lead Tailor": {"read": 1, "write": 1, "create": 1, "submit": 0, "cancel": 0},
         "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0},
     },
+    "Stock Reconciliation": {
+        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1},
+        "Sabina Admin": {"read": 1, "write": 1, "create": 1, "submit": 0, "cancel": 0},
+        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0},
+    },
+    "Sabina Piecework Payout": {
+        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1, "delete": 1},
+        "Sabina Admin": {"read": 1, "write": 1, "create": 1, "submit": 0, "cancel": 0, "delete": 0},
+        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0, "delete": 0},
+    },
+    "Sabina Sample Approval": {
+        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1, "delete": 1},
+        "Sabina Admin": {"read": 1, "write": 1, "create": 1, "submit": 0, "cancel": 0, "delete": 0},
+        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0, "delete": 0},
+    },
     "Sales Invoice": {
         "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1},
         "Sabina Admin": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 0},
