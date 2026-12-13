@@ -278,7 +278,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         return `
             ${headerBar("SCM & Inventori", "Pemantauan stok kain Ulos, batas reorder, dan pembelian bahan", "+ Buat Purchase Order", "frappe.new_doc('Purchase Order')")}
             <div class="sabina-kpi-grid">
-                ${kpiCard("Valuasi Persediaan", idr(d.inventory_valuation || 0), `Total Qty: ${Number(d.total_inventory_qty || 0).toFixed(1)} di 5 gudang`)}
+                ${kpiCard("Valuasi Persediaan", idr(d.inventory_valuation || 0), `Total Qty: ${Number(d.total_inventory_qty || 0).toFixed(1)} di 2 gudang`)}
                 ${kpiCard("Low Stock Alerts", `${d.low_stock_count || 0} Bahan Kritis`, "Menyentuh batas reorder / lead time", (d.low_stock_count || 0) > 0 ? "danger" : "success")}
                 ${kpiCard("Purchase Order Aktif", `${d.open_po_count || 0} PO Berjalan`, "PO > Rp 5jt wajib approval Owner", "warning")}
                 ${kpiCard("Avg Lead Time Daerah", `${d.avg_lead_time_days || 4.0} Hari`, "Target pengrajin Tarutung/Samosir: 3–5 hari")}

@@ -326,17 +326,13 @@ def seed_piecework_demo() -> dict:
 
 def _ensure_demo_piecework_data(company: str) -> dict:
     """Seed realistic active Work Orders assigned to freelance tailors and Sabina Piecework Payout vouchers."""
-    wip_wh = (
-        frappe.db.get_value("Warehouse", {"warehouse_name": "Workshop Produksi", "company": company})
-        or frappe.db.get_value("Warehouse", {"company": company, "is_group": 0})
+    src_wh = (
+        frappe.db.get_value("Warehouse", {"warehouse_name": "Gudang Bahan Baku Ulos", "company": company})
+        or frappe.db.get_value("Warehouse", {"company": company, "is_group": 0, "disabled": 0})
     )
     fg_wh = (
         frappe.db.get_value("Warehouse", {"warehouse_name": "Gudang Produk Jadi", "company": company})
-        or wip_wh
-    )
-    src_wh = (
-        frappe.db.get_value("Warehouse", {"warehouse_name": "Gudang Bahan Baku Ulos", "company": company})
-        or wip_wh
+        or src_wh
     )
 
     emp_marni = frappe.db.get_value("Employee", {"employee_name": "Marni Br. Hutabarat (Penjahit Borongan)"}, "name")
@@ -366,7 +362,7 @@ def _ensure_demo_piecework_data(company: str) -> dict:
                     "production_item": item_code,
                     "bom_no": bom_no,
                     "qty": qty,
-                    "wip_warehouse": wip_wh,
+                    "skip_transfer": 1,
                     "fg_warehouse": fg_wh,
                     "source_warehouse": src_wh,
                     "planned_start_date": today(),

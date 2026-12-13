@@ -52,10 +52,7 @@ ITEM_GROUPS = [
 
 WAREHOUSES = [
     "Gudang Bahan Baku Ulos",
-    "Gudang Bahan Pendukung",
-    "Workshop Produksi",
     "Gudang Produk Jadi",
-    "Gudang Sisa Limbah",
 ]
 
 # 12 Official Standard Catalog Products (Source: Sabina Collection Official Catalogue PDF, Rp 135.000 - Rp 375.000)
