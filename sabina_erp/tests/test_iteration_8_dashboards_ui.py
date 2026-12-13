@@ -78,7 +78,7 @@ class TestIteration8DashboardsAndWcag(unittest.TestCase):
         self.assertIn("recent_deliveries", sales)
 
         js_src = (MODULE_DIR / "page" / "sabina_dashboard" / "sabina_dashboard.js").read_text(encoding="utf-8")
-        for marker in ("INOVASI CRM", "INOVASI SCM", "INOVASI HRM", "INOVASI MARKETING", "ArrowRight", "sabina-kanban"):
+        for marker in ("Ulos Heritage", "Lead Time", "Piecework Payout", "Sample Approval", "ArrowRight", "sabina-kanban"):
             self.assertIn(marker, js_src, f"Missing Bab IV UI element '{marker}' in sabina_dashboard.js")
 
         self.assertGreaterEqual(len(DEMO_CUSTOMERS), 6)

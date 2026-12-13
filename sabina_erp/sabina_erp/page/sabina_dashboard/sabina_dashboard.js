@@ -27,7 +27,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
             .sabina-top-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
             .sabina-page-title { font-size:22px; font-weight:700; color:#292B2A; margin:0 0 4px; }
             .sabina-page-sub { font-size:12px; color:#5A5E5C; margin:0; }
-            .sabina-role-pill { background:#B9684D; color:#FFFFFF; font-size:12px; font-weight:600; padding:6px 12px; border-radius:6px; }
+            .sabina-role-pill { background:#FAF7F0; border:1px solid #EAE8E2; color:#5A5E5C; font-size:12px; font-weight:600; padding:6px 12px; border-radius:6px; }
             .sabina-btn-primary { background:#0D5550 !important; border:1px solid #0D5550 !important; color:#FFFFFF !important; font-size:13px; font-weight:600; padding:10px 18px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; min-height:40px; }
             .sabina-btn-primary:hover { background:#093E3A !important; color:#FFFFFF !important; text-decoration:none; }
             .sabina-btn-terracotta { background:#B9684D !important; border:1px solid #B9684D !important; color:#FFFFFF !important; font-size:13px; font-weight:600; padding:10px 18px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; min-height:40px; }
@@ -43,7 +43,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
             .sabina-two-col { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px; margin-bottom:20px; }
             .sabina-card { background:#FFFFFF; border:1px solid #EAE8E2; border-radius:10px; padding:20px 22px; margin-bottom:20px; }
             .sabina-two-col .sabina-card { margin-bottom:0; }
-            .sabina-card.innovation { border:2px solid #B9684D; }
+            .sabina-card.innovation { border-left:3px solid #B9684D; }
             .sabina-card-title { font-size:15px; font-weight:700; color:#0D5550; margin:0 0 4px; }
             .sabina-card-sub { font-size:12px; color:#5A5E5C; margin:0 0 14px; }
             .sabina-badge { display:inline-block; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:600; white-space:nowrap; }
@@ -87,43 +87,35 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
     };
 
     const userRoles = frappe.user_roles || [];
-    const activeRole = userRoles.includes("Sabina Owner") || userRoles.includes("Administrator")
-        ? "Sabina Owner"
+    const isOwnerOrAdminSys = userRoles.includes("Sabina Owner") || userRoles.includes("Administrator") || userRoles.includes("System Manager");
+    const activeRole = isOwnerOrAdminSys
+        ? "Pemilik Usaha"
         : userRoles.includes("Sabina Admin")
-        ? "Sabina Admin"
-        : userRoles.includes("Sabina Lead Tailor")
-        ? "Sabina Lead Tailor"
+        ? "Admin Operasional"
         : "Sabina User";
 
-    const tabs = [
+    const allTabs = [
         { id: "crm", label: "CRM & Pelanggan", method: "sabina_erp.api.dashboards.get_crm_dashboard", render: renderCrm },
         { id: "scm", label: "SCM & Inventori", method: "sabina_erp.api.dashboards.get_scm_dashboard", render: renderScm },
         { id: "hrm", label: "HRM & Penjahit", method: "sabina_erp.api.dashboards.get_hrm_dashboard", render: renderHrm },
         { id: "sales", label: "Marketing & Sales", method: "sabina_erp.api.dashboards.get_sales_dashboard", render: renderSales },
-        { id: "accounting", label: "Akuntansi & HPP", method: "sabina_erp.api.dashboards.get_accounting_dashboard", render: renderAccounting },
+        { id: "accounting", label: "Akuntansi & HPP", method: "sabina_erp.api.dashboards.get_accounting_dashboard", render: renderAccounting, ownerOnly: true },
     ];
+    const tabs = allTabs.filter((t) => !t.ownerOnly || isOwnerOrAdminSys);
 
     const $shell = $(`
         <div class="sabina-shell">
-            <aside class="sabina-sidebar" aria-label="Navigasi Modul SABINA ERP">
-                <div class="sabina-sidebar-title">WORKSPACE SABINA ERP</div>
+            <aside class="sabina-sidebar" aria-label="Navigasi Modul Sabina ERP">
+                <div class="sabina-sidebar-title">DASHBOARD</div>
                 <div role="tablist" aria-label="Dashboard Modul" class="sabina-tablist" style="display:flex;flex-direction:column;gap:4px;"></div>
                 <div class="sabina-sidebar-sep"></div>
-                <div class="sabina-sidebar-title">MODUL ERPNEXT</div>
-                <a class="sabina-nav-item" href="/app/sabina-erp">Workspace Shortcuts</a>
+                <div class="sabina-sidebar-title">MENU CEPAT</div>
                 <a class="sabina-nav-item" href="/app/item/view/image?custom_is_catalog_product=1">Katalog Produk (12 Tas)</a>
                 <a class="sabina-nav-item" href="/app/sales-order">Sales Order</a>
                 <a class="sabina-nav-item" href="/app/sabina-sample-approval">Sample Approval (ACC)</a>
-                <a class="sabina-nav-item" href="/app/work-order">Manufaktur (Work Order)</a>
+                <a class="sabina-nav-item" href="/app/work-order">Work Order</a>
                 <a class="sabina-nav-item" href="/app/purchase-order">Purchase Order</a>
-                <a class="sabina-nav-item" href="/app/delivery-note">Delivery Note (AWB)</a>
-                <a class="sabina-nav-item" href="/app/home">Semua Modul ERPNext</a>
-                <div class="sabina-sidebar-sep"></div>
-                <div style="padding:4px 12px;font-size:11px;line-height:1.5;color:#5A5E5C;">
-                    <div style="font-weight:700;color:#0D5550;">Sabina Collection (Est. 2017)</div>
-                    <div>Jl. Pelajar No. 52, Medan Kota</div>
-                    <div>WA: 0812-7392-635 &bull; IG: @sabina.collection</div>
-                </div>
+                <a class="sabina-nav-item" href="/app/delivery-note">Delivery Note</a>
             </aside>
             <section id="sabina-main-panel" class="sabina-main" role="tabpanel" aria-live="polite"></section>
         </div>
@@ -224,7 +216,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
             </tr>`).join("");
 
         return `
-            ${headerBar("Dashboard Modul CRM & Segmentasi Pelanggan", "Data Live ERPNext • Normalisasi +62 & Pemetaan Price List Otomatis", "+ Tambah Pelanggan", "frappe.new_doc('Customer')")}
+            ${headerBar("CRM & Pelanggan", "Ringkasan pelanggan, segmentasi harga, dan jadwal B2B", "+ Tambah Pelanggan", "frappe.new_doc('Customer')")}
             <div class="sabina-kpi-grid">
                 ${kpiCard("Total Customers", d.total_customers || 0, "Ritel, Reseller, Dropshipper & B2B")}
                 ${kpiCard("New Customers (30d)", `+${d.new_customers_30d || 0}`, "Pertumbuhan pelanggan baru", "success")}
@@ -238,8 +230,8 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
                     ${segHtml}
                 </div>
                 <div class="sabina-card innovation">
-                    <h4 class="sabina-card-title">INOVASI CRM — Ulos Heritage Profiler & B2B Seminar Radar</h4>
-                    <p class="sabina-card-sub">Mengingatkan tim sebelum siklus acara tahunan klien B2B beserta preferensi motif Ulos.</p>
+                    <h4 class="sabina-card-title">Ulos Heritage Profiler & B2B Seminar Radar</h4>
+                    <p class="sabina-card-sub">Jadwal tahunan klien instansi B2B beserta motif Ulos favorit.</p>
                     ${radarHtml}
                 </div>
             </div>
@@ -284,7 +276,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         ).join("");
 
         return `
-            ${headerBar("Dashboard Modul SCM, Inventori Ulos & Pengadaan", "Data Live Bin & Stock Ledger • Lead Time Pengrajin Daerah 3–5 Hari", "+ Buat Purchase Order", "frappe.new_doc('Purchase Order')")}
+            ${headerBar("SCM & Inventori", "Pemantauan stok kain Ulos, batas reorder, dan pembelian bahan", "+ Buat Purchase Order", "frappe.new_doc('Purchase Order')")}
             <div class="sabina-kpi-grid">
                 ${kpiCard("Valuasi Persediaan", idr(d.inventory_valuation || 0), `Total Qty: ${Number(d.total_inventory_qty || 0).toFixed(1)} di 5 gudang`)}
                 ${kpiCard("Low Stock Alerts", `${d.low_stock_count || 0} Bahan Kritis`, "Menyentuh batas reorder / lead time", (d.low_stock_count || 0) > 0 ? "danger" : "success")}
@@ -292,8 +284,8 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
                 ${kpiCard("Avg Lead Time Daerah", `${d.avg_lead_time_days || 4.0} Hari`, "Target pengrajin Tarutung/Samosir: 3–5 hari")}
             </div>
             <div class="sabina-card innovation">
-                <h4 class="sabina-card-title">INOVASI SCM — Dynamic Regional Ulos Buffer Alert & Lead-Time Estimator (3–5 Hari)</h4>
-                <p class="sabina-card-sub">Dihitung otomatis dari saldo stok aktual terhadap batas minimum dan waktu pengiriman pemasok.</p>
+                <h4 class="sabina-card-title">Peringatan Stok Ulos & Lead Time (3–5 Hari)</h4>
+                <p class="sabina-card-sub">Bahan baku yang mendekati atau di bawah batas minimum pemesanan ulang.</p>
                 <div style="overflow-x:auto;">
                     <table class="sabina-table">
                         <thead><tr><th>Kode & Nama Bahan</th><th>Stok Saat Ini</th><th>Reorder Level</th><th>Lead Time</th><th>Rekomendasi Order</th><th>Severity</th></tr></thead>
@@ -352,7 +344,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         }).join("");
 
         return `
-            ${headerBar("Dashboard Modul HRM, Penjadwalan & Upah Penjahit Borongan", "3 Karyawan Tetap + Penjahit Borongan Musiman • Kapasitas Normal 45 Unit/Minggu", "+ Buat Piecework Payout", "frappe.new_doc('Sabina Piecework Payout')")}
+            ${headerBar("HRM & Penjahit", "Pemantauan karyawan tetap, beban penjahit borongan, dan slip upah", "+ Buat Piecework Payout", "frappe.new_doc('Sabina Piecework Payout')")}
             <div class="sabina-kpi-grid">
                 ${kpiCard("Karyawan Tetap", `${d.permanent_employees || 0} Aktif`, "Admin QC • Master Cutting • Finishing", "success")}
                 ${kpiCard("Penjahit Borongan", `${d.freelance_tailors || 0} Aktif`, "Skala fleksibel 300–500 unit/mgg")}
@@ -361,8 +353,8 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
             </div>
             <div class="sabina-two-col">
                 <div class="sabina-card innovation">
-                    <h4 class="sabina-card-title">INOVASI HRM — Tailor Piecework Allocation & Instant Cash Voucher</h4>
-                    <p class="sabina-card-sub">Wajib verifikasi QC Lead Tailor sebelum pencairan kas tunai dan pencatatan jurnal otomatis.</p>
+                    <h4 class="sabina-card-title">Slip Upah Borongan (Piecework Payout)</h4>
+                    <p class="sabina-card-sub">Wajib verifikasi QC & persetujuan Pemilik Usaha sebelum pencairan kas.</p>
                     ${voucherHtml}
                 </div>
                 <div class="sabina-card">
@@ -409,7 +401,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
             </div>`).join("");
 
         return `
-            ${headerBar("Dashboard Marketing & Sales Multi-Kanal + ACC Portal", "12 Produk Katalog Standar + Pesanan Custom B2B • Lion Parcel & Kargo AWB", "+ Buat Sales Order", "frappe.new_doc('Sales Order')")}
+            ${headerBar("Marketing & Sales", "Penjualan multi-kanal, alur sampel custom, dan pengiriman resi", "+ Buat Sales Order", "frappe.new_doc('Sales Order')")}
             <div class="sabina-kpi-grid">
                 ${kpiCard("Total Penjualan", idr(d.total_sales || 0), `Invoice MTD: ${idr(d.monthly_revenue || 0)}`)}
                 ${kpiCard("Best-Selling Product", topProd ? topProd.item_name : "-", topProd ? `${topProd.total_qty} pcs terjual (${idr(topProd.total_amount)})` : "Belum ada penjualan", "success")}
@@ -417,8 +409,8 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
                 ${kpiCard("DP Terverifikasi", idr(d.dp_verified_total || 0), "Masuk Rekening Usaha Sabina")}
             </div>
             <div class="sabina-card innovation">
-                <h4 class="sabina-card-title">INOVASI MARKETING & SALES — Interactive Make-to-Order Sample Approval Pipeline (ACC Portal)</h4>
-                <p class="sabina-card-sub">Work Order produksi massal terkunci otomatis hingga Sample Approved (Owner ACC) dan DP 30% Verified.</p>
+                <h4 class="sabina-card-title">Pipeline Persetujuan Sampel (Sample Approval ACC)</h4>
+                <p class="sabina-card-sub">Produksi massal otomatis terkunci hingga sampel disetujui Pemilik dan DP 30% masuk.</p>
                 <div class="sabina-kanban">${kanbanHtml}</div>
             </div>
             <div class="sabina-two-col">
@@ -436,7 +428,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
     // ACCOUNTING & HPP DASHBOARD
     function renderAccounting(d) {
         return `
-            ${headerBar("Dashboard Keuangan, Arus Kas & HPP", "Pemisahan Kas Usaha dari Kas Pribadi • Khusus Sabina Owner & Auditor", "", "")}
+            ${headerBar("Akuntansi & HPP", "Ringkasan Laba Rugi, Arus Kas, dan Harga Pokok Produksi (khusus Pemilik Usaha)", "", "")}
             <div class="sabina-kpi-grid">
                 ${kpiCard("Total Revenue", idr(d.total_revenue || 0), "Sales Invoice terealisasi")}
                 ${kpiCard("Total HPP (COGM)", idr(d.total_hpp || 0), "Bahan Baku + Upah Borongan")}

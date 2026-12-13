@@ -311,3 +311,11 @@ textarea:focus-visible,
     color: var(--sabina-deep-teal);
     font-variant-numeric: tabular-nums;
 }
+
+
+/* Declutter noisy built-in ERPNext onboarding banners & unused Help menu */
+.widget.onboarding-widget-box,
+.ce-block:has(.onboarding-widget-box),
+.dropdown-help {
+    display: none !important;
+}
