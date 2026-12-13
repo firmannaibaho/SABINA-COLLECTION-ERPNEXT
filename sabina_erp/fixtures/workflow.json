@@ -16,8 +16,11 @@
     ],
     "transitions": [
       {"state": "Pending Sample", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Admin"},
+      {"state": "Pending Sample", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Owner"},
       {"state": "Sample Sent", "action": "Request Revision", "next_state": "Sample Revision", "allowed": "Sabina Admin"},
+      {"state": "Sample Sent", "action": "Request Revision", "next_state": "Sample Revision", "allowed": "Sabina Owner"},
       {"state": "Sample Revision", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Admin"},
+      {"state": "Sample Revision", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Owner"},
       {"state": "Sample Sent", "action": "Approve Sample", "next_state": "Sample Approved", "allowed": "Sabina Owner"},
       {"state": "Sample Sent", "action": "Reject", "next_state": "Rejected", "allowed": "Sabina Owner"}
     ]
