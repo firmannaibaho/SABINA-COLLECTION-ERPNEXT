@@ -19,9 +19,9 @@ except ImportError:  # pragma: no cover
 # - Sabina Auditor: Strict Read-Only across operational & financial docs
 PERMISSION_MATRIX: dict[str, dict[str, dict[str, int]]] = {
     "Customer": {
-        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "delete": 1},
-        "Sabina Admin": {"read": 1, "write": 1, "create": 1, "delete": 0},
-        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "delete": 0},
+        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "delete": 1, "export": 1},
+        "Sabina Admin": {"read": 1, "write": 1, "create": 1, "delete": 0, "export": 0},
+        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "delete": 0, "export": 0},
     },
     "Supplier": {
         "Sabina Owner": {"read": 1, "write": 1, "create": 1, "delete": 1},

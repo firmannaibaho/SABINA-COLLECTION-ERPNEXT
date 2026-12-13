@@ -46,13 +46,13 @@ class TestIteration3CrmAndSales(unittest.TestCase):
             custom_channel_penjualan="WhatsApp",
             items=[make_doc(item_code="CAT-001", qty=2, rate=135000)],
             grand_total=270000,
-            additional_discount_percentage=10.0,
+            additional_discount_percentage=12.0,
             custom_owner_approved=0,
             custom_is_custom_order=0,
             custom_nominal_dp=0,
             custom_dp_paid_amount=0,
         )
-        # Admin blocked above 5%
+        # Admin blocked above 10% (Bab V Tabel 5.11)
         with self.assertRaises(SabinaValidationError):
             validate_sales_order(so, user_roles=["Sabina Admin"])
 

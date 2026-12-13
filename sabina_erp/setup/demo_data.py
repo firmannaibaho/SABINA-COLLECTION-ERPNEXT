@@ -80,9 +80,19 @@ DEMO_CUSTOMERS = [
     },
 ]
 
+OWNER_ROLES = [
+    "Sabina Owner",
+    "System Manager",
+    "Accounts Manager",
+    "Stock Manager",
+    "Sales Manager",
+    "Purchase Manager",
+    "Manufacturing Manager",
+]
+
 DEMO_USERS = [
-    {"email": "owner@sabinacollection.id", "first_name": "Pemilik Usaha", "last_name": "Sabina Collection", "role": "Sabina Owner"},
-    {"email": "admin@sabinacollection.id", "first_name": "Admin Operasional", "last_name": "Sabina Collection", "role": "Sabina Admin"},
+    {"email": "owner@sabinacollection.id", "first_name": "Pemilik Usaha", "last_name": "Sabina Collection", "role": "Sabina Owner", "roles": OWNER_ROLES},
+    {"email": "admin@sabinacollection.id", "first_name": "Admin Operasional", "last_name": "Sabina Collection", "role": "Sabina Admin", "roles": ["Sabina Admin"]},
 ]
 
 
@@ -175,7 +185,7 @@ def _ensure_demo_users() -> int:
                     "enabled": 1,
                     "new_password": "SabinaUser#2026",
                     "send_welcome_email": 0,
-                    "roles": [{"role": u["role"]}],
+                    "roles": [{"role": r} for r in u.get("roles", [u["role"]])],
                 }
             )
             user.insert(ignore_permissions=True)

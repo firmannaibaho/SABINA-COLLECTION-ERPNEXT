@@ -13,8 +13,8 @@ except ImportError:  # pragma: no cover
 
 from sabina_erp.controllers.crm import SabinaValidationError
 
-ADMIN_MAX_DISCOUNT_PCT = 5.0
-OWNER_MAX_PROMO_DISCOUNT_PCT = 15.0
+ADMIN_MAX_DISCOUNT_PCT = 10.0
+OWNER_MAX_PROMO_DISCOUNT_PCT = 25.0
 CUSTOM_ORDER_MIN_DP_RATIO = 0.30
 EXPEDITION_REQUIRING_AWB = {"Lion Parcel", "Kargo Darat/Udara", "Kurir Lokal Medan"}
 
