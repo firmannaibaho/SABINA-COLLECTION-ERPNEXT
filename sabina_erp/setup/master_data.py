@@ -322,6 +322,7 @@ def seed_all():
     _ensure_warehouses()
     _ensure_raw_materials()
     _ensure_catalog_items_and_prices()
+    _ensure_custom_b2b_item()
     _ensure_catalog_boms()
     _ensure_suppliers()
     _ensure_company_profile_and_letterhead()
@@ -466,6 +467,67 @@ def _upsert_item_price(item_code: str, price_list: str, rate: float):
         ).insert(ignore_permissions=True)
     else:
         frappe.db.set_value("Item Price", existing, "price_list_rate", rate, update_modified=False)
+
+
+def _ensure_custom_b2b_item():
+    """Ensure generic Make-to-Order custom item (CUSTOM-TAS-B2B) + default BOM exist in Tas Custom B2B."""
+    code = "CUSTOM-TAS-B2B"
+    if not frappe.db.exists("Item", code):
+        frappe.get_doc(
+            {
+                "doctype": "Item",
+                "item_code": code,
+                "item_name": "Tas Custom / Pesanan Khusus B2B",
+                "item_group": "Tas Custom B2B",
+                "stock_uom": "Unit",
+                "is_stock_item": 1,
+                "standard_rate": 150000,
+                "description": (
+                    "Model tas custom / pesanan khusus instansi B2B (seminar, suvenir, bordir logo). "
+                    "Detail ukuran, motif Ulos, dan bahan dituliskan pada Spesifikasi Custom Pelanggan di Sales Order."
+                ),
+                "custom_is_catalog_product": 0,
+                "custom_jenis_ulos": "Ulos Sadum",
+                "custom_dimensi_tas": "Custom sesuai pesanan",
+                "custom_piecework_rate": 30000,
+            }
+        ).insert(ignore_permissions=True)
+
+    _upsert_item_price(code, "B2B Instansi Price List", 150000)
+    _upsert_item_price(code, "Standard Selling (Retail)", 150000)
+
+    company = _get_default_company()
+    if not company or frappe.db.exists("BOM", {"item": code, "docstatus": 1, "is_active": 1}):
+        return
+    currency = frappe.db.get_value("Company", company, "default_currency") or "IDR"
+    rm_lookup = {rm["item_code"]: rm for rm in RAW_MATERIALS}
+    bom_specs = [
+        ("RM-DRILL", 0.6),
+        ("RM-ULOS-SADUM", 0.2),
+        ("RM-INNER-LINING", 0.5),
+        ("RM-AKSESORIS-SET", 1.0),
+    ]
+    bom_items = [
+        {"item_code": c, "qty": q, "uom": rm_lookup[c]["uom"], "rate": rm_lookup[c]["valuation"]}
+        for c, q in bom_specs
+        if c in rm_lookup and frappe.db.exists("Item", c)
+    ]
+    if bom_items:
+        bom = frappe.get_doc(
+            {
+                "doctype": "BOM",
+                "item": code,
+                "company": company,
+                "quantity": 1,
+                "currency": currency,
+                "is_active": 1,
+                "is_default": 1,
+                "rm_cost_as_per": "Valuation Rate",
+                "items": bom_items,
+            }
+        )
+        bom.insert(ignore_permissions=True)
+        bom.submit()
 
 
 def _ensure_catalog_boms():
