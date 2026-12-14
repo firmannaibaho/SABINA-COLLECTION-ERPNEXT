@@ -10,7 +10,9 @@ import unittest
 from sabina_erp.controllers.crm import SabinaValidationError
 from sabina_erp.controllers.hrm import calculate_weekly_tailor_load
 from sabina_erp.sabina_erp.doctype.sabina_piecework_payout.sabina_piecework_payout import (
+    build_unpaid_payout_rows,
     compute_piecework_totals,
+    validate_no_duplicate_paid_work_orders,
     validate_qc_before_payout,
 )
 
@@ -59,6 +61,34 @@ class TestIteration5HrmAndPiecework(unittest.TestCase):
         )
         self.assertEqual(result["overloaded_count"], 1)
         self.assertEqual(result["total_backlog_units"], 90)
+
+    def test_autofill_unpaid_completed_work_orders_and_anti_double_pay(self):
+        work_orders = [
+            {"name": "MFG-WO-001", "production_item": "CAT-001", "produced_qty": 10, "custom_piecework_rate": 25000},
+            {"name": "MFG-WO-002", "production_item": "CAT-002", "produced_qty": 5, "custom_piecework_rate": 32000},
+            {"name": "MFG-WO-003", "production_item": "CUSTOM-TAS-B2B", "produced_qty": 4, "custom_piecework_rate": 0},
+            {"name": "MFG-WO-004", "production_item": "CAT-003", "produced_qty": 0, "custom_piecework_rate": 36000},
+        ]
+        # MFG-WO-001 already paid in another submitted payout; MFG-WO-004 has 0 produced
+        rows = build_unpaid_payout_rows(work_orders, already_paid_wos={"MFG-WO-001"})
+        self.assertEqual([r["work_order_ref"] for r in rows], ["MFG-WO-002", "MFG-WO-003"])
+        self.assertEqual(rows[0]["total_upah"], 160000.0)
+        # Fallback to default piecework rate Rp 30.000 when custom_piecework_rate is 0
+        self.assertEqual(rows[1]["tarif_upah_per_unit"], 30000.0)
+        self.assertEqual(rows[1]["total_upah"], 120000.0)
+
+        # Anti-double-pay guard blocks paying an already-paid WO
+        dup_payout = make_doc(
+            rincian_pengerjaan=[make_doc(work_order_ref="MFG-WO-001")]
+        )
+        with self.assertRaises(SabinaValidationError):
+            validate_no_duplicate_paid_work_orders(dup_payout, already_paid_wos={"MFG-WO-001"})
+
+        # Clean payout with unpaid WOs passes validation
+        clean_payout = make_doc(
+            rincian_pengerjaan=[make_doc(work_order_ref="MFG-WO-002"), make_doc(work_order_ref="MFG-WO-003")]
+        )
+        validate_no_duplicate_paid_work_orders(clean_payout, already_paid_wos={"MFG-WO-001"})
 
 
 if __name__ == "__main__":
