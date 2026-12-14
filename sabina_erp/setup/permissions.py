@@ -19,9 +19,9 @@ except ImportError:  # pragma: no cover
 # - Sabina Auditor: Strict Read-Only across operational & financial docs
 PERMISSION_MATRIX: dict[str, dict[str, dict[str, int]]] = {
     "Customer": {
-        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "delete": 1, "export": 1},
-        "Sabina Admin": {"read": 1, "write": 1, "create": 1, "delete": 0, "export": 0},
-        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "delete": 0, "export": 0},
+        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "delete": 1, "export": 1, "report": 1},
+        "Sabina Admin": {"read": 1, "write": 1, "create": 1, "delete": 0, "export": 0, "report": 0},
+        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "delete": 0, "export": 0, "report": 1},
     },
     "Supplier": {
         "Sabina Owner": {"read": 1, "write": 1, "create": 1, "delete": 1},
@@ -29,9 +29,9 @@ PERMISSION_MATRIX: dict[str, dict[str, dict[str, int]]] = {
         "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "delete": 0},
     },
     "Sales Order": {
-        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1, "delete": 0},
+        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1, "delete": 0, "report": 1},
         "Sabina Admin": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 0, "delete": 0},
-        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0, "delete": 0},
+        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0, "delete": 0, "report": 1},
     },
     "Purchase Order": {
         "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1, "delete": 0},
@@ -55,10 +55,10 @@ PERMISSION_MATRIX: dict[str, dict[str, dict[str, int]]] = {
         "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0},
     },
     "Work Order": {
-        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1},
+        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1, "report": 1},
         "Sabina Admin": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 0},
         "Sabina Lead Tailor": {"read": 1, "write": 1, "create": 0, "submit": 0, "cancel": 0},
-        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0},
+        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0, "report": 1},
     },
     "Stock Entry": {
         "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1},
@@ -82,9 +82,9 @@ PERMISSION_MATRIX: dict[str, dict[str, dict[str, int]]] = {
         "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0, "delete": 0},
     },
     "Sales Invoice": {
-        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1},
+        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1, "report": 1},
         "Sabina Admin": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 0},
-        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0},
+        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "submit": 0, "cancel": 0, "report": 1},
     },
     "Payment Entry": {
         "Sabina Owner": {"read": 1, "write": 1, "create": 1, "submit": 1, "cancel": 1},
@@ -154,9 +154,49 @@ PERMISSION_MATRIX: dict[str, dict[str, dict[str, int]]] = {
         "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "delete": 0},
     },
     "Item Price": {
-        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "delete": 1},
-        "Sabina Admin": {"read": 1, "write": 0, "create": 0, "delete": 0},
-        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "delete": 0},
+        "Sabina Owner": {"read": 1, "write": 1, "create": 1, "delete": 1, "select": 1},
+        "Sabina Admin": {"read": 1, "write": 0, "create": 0, "delete": 0, "select": 1},
+        "Sabina Auditor": {"read": 1, "write": 0, "create": 0, "delete": 0, "select": 1},
+    },
+    "Territory": {
+        "Sabina Owner": {"read": 1, "select": 1, "write": 1, "create": 1, "delete": 0},
+        "Sabina Admin": {"read": 1, "select": 1, "write": 0, "create": 0, "delete": 0},
+    },
+    "Customer Group": {
+        "Sabina Owner": {"read": 1, "select": 1, "write": 1, "create": 1, "delete": 0},
+        "Sabina Admin": {"read": 1, "select": 1, "write": 0, "create": 0, "delete": 0},
+    },
+    "Supplier Group": {
+        "Sabina Owner": {"read": 1, "select": 1, "write": 1, "create": 1, "delete": 0},
+        "Sabina Admin": {"read": 1, "select": 1, "write": 0, "create": 0, "delete": 0},
+    },
+    "UOM": {
+        "Sabina Owner": {"read": 1, "select": 1, "write": 1, "create": 1, "delete": 0},
+        "Sabina Admin": {"read": 1, "select": 1, "write": 0, "create": 0, "delete": 0},
+    },
+    "Currency": {
+        "Sabina Owner": {"read": 1, "select": 1, "write": 0, "create": 0, "delete": 0},
+        "Sabina Admin": {"read": 1, "select": 1, "write": 0, "create": 0, "delete": 0},
+    },
+    "Cost Center": {
+        "Sabina Owner": {"read": 1, "select": 1, "write": 1, "create": 1, "delete": 0},
+        "Sabina Admin": {"read": 1, "select": 1, "write": 0, "create": 0, "delete": 0},
+    },
+    "Mode of Payment": {
+        "Sabina Owner": {"read": 1, "select": 1, "write": 1, "create": 1, "delete": 0},
+        "Sabina Admin": {"read": 1, "select": 1, "write": 0, "create": 0, "delete": 0},
+    },
+    "Contact": {
+        "Sabina Owner": {"read": 1, "select": 1, "write": 1, "create": 1, "delete": 0},
+        "Sabina Admin": {"read": 1, "select": 1, "write": 1, "create": 1, "delete": 0},
+    },
+    "Sales Taxes and Charges Template": {
+        "Sabina Owner": {"read": 1, "select": 1, "write": 1, "create": 1, "delete": 0},
+        "Sabina Admin": {"read": 1, "select": 1, "write": 0, "create": 0, "delete": 0},
+    },
+    "Terms and Conditions": {
+        "Sabina Owner": {"read": 1, "select": 1, "write": 1, "create": 1, "delete": 0},
+        "Sabina Admin": {"read": 1, "select": 1, "write": 0, "create": 0, "delete": 0},
     },
 }
 

@@ -30,6 +30,7 @@ COMPANY_PROFILE = {
     "instagram": "@sabina.collection",
     "facebook": "sabinacollection & homemade product",
     "logo_path": "/assets/sabina_erp/images/sabina_logo.svg",
+    "print_logo_path": "/assets/sabina_erp/images/sabina_mark.svg",
     "letter_head_name": "Sabina Collection Official",
 }
 
@@ -641,7 +642,7 @@ def build_letterhead_html() -> str:
         'border-bottom:2px solid #0D5550;padding-bottom:10px;margin-bottom:14px;'
         'font-family:Inter,Arial,sans-serif;color:#292B2A;">'
         '<div style="display:flex;align-items:center;gap:12px;">'
-        f'<img src="{p["logo_path"]}" alt="Sabina Collection" style="height:44px;width:auto;" />'
+        f'<img src="{p["print_logo_path"]}" alt="Sabina Collection" style="height:44px;width:44px;" />'
         '<div>'
         f'<div style="font-size:16px;font-weight:700;color:#0D5550;letter-spacing:0.4px;">'
         f'{p["company_name"].upper()}</div>'

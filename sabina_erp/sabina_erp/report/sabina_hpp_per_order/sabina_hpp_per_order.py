@@ -32,6 +32,9 @@ def execute(filters=None):
     if not frappe or not getattr(frappe, "db", None):
         return columns, []
 
+    company = "Sabina Collection" if frappe.db.exists("Company", "Sabina Collection") else (
+        frappe.db.get_single_value("Global Defaults", "default_company") or "Sabina Collection"
+    )
     work_orders = frappe.db.sql(
         """
         SELECT
@@ -47,10 +50,11 @@ def execute(filters=None):
             ON se.work_order = wo.name AND se.docstatus = 1 AND se.stock_entry_type = 'Manufacture'
         LEFT JOIN `tabSales Order` so
             ON so.name = wo.sales_order
-        WHERE wo.docstatus = 1
+        WHERE wo.docstatus = 1 AND wo.company = %s
         GROUP BY wo.name
         ORDER BY wo.creation DESC
         """,
+        (company,),
         as_dict=True,
     )
 

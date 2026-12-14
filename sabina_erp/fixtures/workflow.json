@@ -15,14 +15,14 @@
       {"state": "Rejected", "doc_status": "0", "allow_edit": "Sabina Owner"}
     ],
     "transitions": [
-      {"state": "Pending Sample", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Admin"},
-      {"state": "Pending Sample", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Owner"},
-      {"state": "Sample Sent", "action": "Request Revision", "next_state": "Sample Revision", "allowed": "Sabina Admin"},
-      {"state": "Sample Sent", "action": "Request Revision", "next_state": "Sample Revision", "allowed": "Sabina Owner"},
-      {"state": "Sample Revision", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Admin"},
-      {"state": "Sample Revision", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Owner"},
-      {"state": "Sample Sent", "action": "Approve Sample", "next_state": "Sample Approved", "allowed": "Sabina Owner"},
-      {"state": "Sample Sent", "action": "Reject", "next_state": "Rejected", "allowed": "Sabina Owner"}
+      {"state": "Pending Sample", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Admin", "allow_self_approval": 1},
+      {"state": "Pending Sample", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Owner", "allow_self_approval": 1},
+      {"state": "Sample Sent", "action": "Request Revision", "next_state": "Sample Revision", "allowed": "Sabina Admin", "allow_self_approval": 1},
+      {"state": "Sample Sent", "action": "Request Revision", "next_state": "Sample Revision", "allowed": "Sabina Owner", "allow_self_approval": 1},
+      {"state": "Sample Revision", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Admin", "allow_self_approval": 1},
+      {"state": "Sample Revision", "action": "Send Sample", "next_state": "Sample Sent", "allowed": "Sabina Owner", "allow_self_approval": 1},
+      {"state": "Sample Sent", "action": "Approve Sample", "next_state": "Sample Approved", "allowed": "Sabina Owner", "allow_self_approval": 1},
+      {"state": "Sample Sent", "action": "Reject", "next_state": "Rejected", "allowed": "Sabina Owner", "allow_self_approval": 1}
     ]
   },
   {
@@ -40,10 +40,11 @@
       {"state": "Rejected", "doc_status": "0", "allow_edit": "Sabina Owner"}
     ],
     "transitions": [
-      {"state": "Draft", "action": "Submit for Owner Approval", "next_state": "Pending Owner Approval", "allowed": "Sabina Admin", "condition": "doc.grand_total > 5000000"},
-      {"state": "Draft", "action": "Approve", "next_state": "Approved", "allowed": "Sabina Admin", "condition": "doc.grand_total <= 5000000"},
-      {"state": "Pending Owner Approval", "action": "Approve", "next_state": "Approved", "allowed": "Sabina Owner"},
-      {"state": "Pending Owner Approval", "action": "Reject", "next_state": "Rejected", "allowed": "Sabina Owner"}
+      {"state": "Draft", "action": "Submit for Owner Approval", "next_state": "Pending Owner Approval", "allowed": "Sabina Admin", "allow_self_approval": 1, "condition": "doc.grand_total > 5000000"},
+      {"state": "Draft", "action": "Approve", "next_state": "Approved", "allowed": "Sabina Admin", "allow_self_approval": 1, "condition": "doc.grand_total <= 5000000"},
+      {"state": "Draft", "action": "Approve", "next_state": "Approved", "allowed": "Sabina Owner", "allow_self_approval": 1},
+      {"state": "Pending Owner Approval", "action": "Approve", "next_state": "Approved", "allowed": "Sabina Owner", "allow_self_approval": 1},
+      {"state": "Pending Owner Approval", "action": "Reject", "next_state": "Rejected", "allowed": "Sabina Owner", "allow_self_approval": 1}
     ]
   }
 ]

@@ -29,6 +29,25 @@ def _require_db() -> bool:
     return bool(frappe and getattr(frappe, "db", None))
 
 
+def _active_company() -> str:
+    """Return primary Sabina Collection company so ERPNext Demo Company records never pollute dashboards."""
+    if _require_db():
+        if frappe.db.exists("Company", "Sabina Collection"):
+            return "Sabina Collection"
+        default_co = frappe.db.get_single_value("Global Defaults", "default_company")
+        if default_co:
+            return default_co
+    return "Sabina Collection"
+
+
+DEMO_EXTERNAL_CUSTOMERS = (
+    "Palmer Productions Ltd.",
+    "West View Software Ltd.",
+    "Grant Plastics Ltd.",
+    "Blue Ridge Logistics",
+)
+
+
 @whitelist()
 def get_crm_dashboard() -> dict:
     """4.6 CRM KPIs, segmentation, Ulos Heritage B2B Seminar Radar, and +62 directory."""
@@ -44,19 +63,32 @@ def get_crm_dashboard() -> dict:
             "customers_directory": [],
         }
 
-    total_customers = int(frappe.db.count("Customer", {"disabled": 0}))
+    company = _active_company()
+    demo_excluded = list(DEMO_EXTERNAL_CUSTOMERS)
+
+    total_customers = int(
+        frappe.db.count("Customer", {"disabled": 0, "name": ["not in", demo_excluded]})
+    )
     new_customers = int(
         frappe.db.sql(
-            "SELECT COUNT(*) FROM `tabCustomer` WHERE disabled = 0 AND creation >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)"
+            """
+            SELECT COUNT(*) FROM `tabCustomer`
+            WHERE disabled = 0
+              AND name NOT IN %(demo)s
+              AND creation >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+            """,
+            {"demo": tuple(demo_excluded)},
         )[0][0]
     )
     segments = frappe.db.sql(
         """
         SELECT COALESCE(custom_tipe_kemitraan, 'Retail') AS segment, COUNT(*) AS count
-        FROM `tabCustomer` WHERE disabled = 0
+        FROM `tabCustomer`
+        WHERE disabled = 0 AND name NOT IN %(demo)s
         GROUP BY custom_tipe_kemitraan
         ORDER BY count DESC
         """,
+        {"demo": tuple(demo_excluded)},
         as_dict=True,
     )
     pipeline = frappe.db.sql(
@@ -70,10 +102,12 @@ def get_crm_dashboard() -> dict:
             SUM(CASE WHEN order_count > 1 THEN 1 ELSE 0 END) AS repeat_customers
         FROM (
             SELECT customer, COUNT(*) AS order_count
-            FROM `tabSales Order` WHERE docstatus = 1
+            FROM `tabSales Order`
+            WHERE docstatus = 1 AND company = %s
             GROUP BY customer
         ) t
         """,
+        (company,),
         as_dict=True,
     )[0]
     buying = int(repeat_row.get("buying_customers") or 0)
@@ -85,15 +119,16 @@ def get_crm_dashboard() -> dict:
             SELECT COALESCE(SUM(si.outstanding_amount), 0)
             FROM `tabSales Invoice` si
             INNER JOIN `tabCustomer` c ON c.name = si.customer
-            WHERE si.docstatus = 1 AND c.custom_tipe_kemitraan = 'Reseller'
-            """
+            WHERE si.docstatus = 1 AND si.company = %s AND c.custom_tipe_kemitraan = 'Reseller'
+            """,
+            (company,),
         )[0][0]
         or 0
     )
 
     b2b_radar = frappe.get_all(
         "Customer",
-        filters={"custom_tipe_kemitraan": "Instansi B2B", "disabled": 0},
+        filters={"custom_tipe_kemitraan": "Instansi B2B", "disabled": 0, "name": ["not in", demo_excluded]},
         fields=["name", "customer_name", "custom_preferred_ulos", "custom_b2b_seminar_month", "mobile_no"],
         order_by="customer_name asc",
         limit_page_length=10,
@@ -101,7 +136,7 @@ def get_crm_dashboard() -> dict:
 
     customers_directory = frappe.get_all(
         "Customer",
-        filters={"disabled": 0},
+        filters={"disabled": 0, "name": ["not in", demo_excluded]},
         fields=[
             "name",
             "customer_name",
@@ -143,27 +178,35 @@ def get_scm_dashboard() -> dict:
             "top_moving": [],
         }
 
+    company = _active_company()
     inv = frappe.db.sql(
-        "SELECT COALESCE(SUM(actual_qty), 0) AS qty, COALESCE(SUM(stock_value), 0) AS val FROM `tabBin`",
+        """
+        SELECT COALESCE(SUM(b.actual_qty), 0) AS qty, COALESCE(SUM(b.stock_value), 0) AS val
+        FROM `tabBin` b
+        INNER JOIN `tabWarehouse` w ON w.name = b.warehouse
+        WHERE w.company = %s AND w.disabled = 0
+        """,
+        (company,),
         as_dict=True,
     )[0]
     alerts = check_daily_reorder_alerts()
     po_status = frappe.db.sql(
-        "SELECT status, COUNT(*) AS count, COALESCE(SUM(grand_total), 0) AS total FROM `tabPurchase Order` WHERE docstatus < 2 GROUP BY status",
+        "SELECT status, COUNT(*) AS count, COALESCE(SUM(grand_total), 0) AS total FROM `tabPurchase Order` WHERE docstatus < 2 AND company = %s GROUP BY status",
+        (company,),
         as_dict=True,
     )
     open_po_count = int(
-        frappe.db.count("Purchase Order", {"docstatus": ["<", 2], "status": ["not in", ["Completed", "Closed", "Cancelled"]]})
+        frappe.db.count("Purchase Order", {"company": company, "docstatus": ["<", 2], "status": ["not in", ["Completed", "Closed", "Cancelled"]]})
     )
     avg_lt = float(
         frappe.db.sql(
-            "SELECT COALESCE(AVG(custom_default_lead_time_days), 4.0) FROM `tabSupplier` WHERE disabled = 0"
+            "SELECT COALESCE(AVG(custom_default_lead_time_days), 4.0) FROM `tabSupplier` WHERE disabled = 0 AND custom_default_lead_time_days > 0"
         )[0][0]
         or 4.0
     )
     recent_pos = frappe.get_all(
         "Purchase Order",
-        filters={"docstatus": ["<", 2]},
+        filters={"company": company, "docstatus": ["<", 2]},
         fields=["name", "supplier", "grand_total", "status", "custom_owner_approved", "transaction_date"],
         order_by="creation desc",
         limit_page_length=8,
@@ -174,11 +217,14 @@ def get_scm_dashboard() -> dict:
                COALESCE(i.stock_uom, 'Unit') AS uom, ABS(SUM(sle.actual_qty)) AS moved_qty
         FROM `tabStock Ledger Entry` sle
         LEFT JOIN `tabItem` i ON i.name = sle.item_code
-        WHERE sle.actual_qty < 0 AND sle.posting_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+        WHERE sle.company = %s
+          AND sle.actual_qty < 0
+          AND sle.posting_date >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
         GROUP BY sle.item_code, i.item_name, i.stock_uom
         ORDER BY moved_qty DESC
         LIMIT 5
         """,
+        (company,),
         as_dict=True,
     )
     return {
@@ -208,6 +254,7 @@ def get_hrm_dashboard() -> dict:
             "latest_payout": None,
         }
 
+    company = _active_company()
     permanent = int(frappe.db.count("Employee", {"status": "Active", "custom_worker_category": "Permanent"}))
     freelance = int(frappe.db.count("Employee", {"status": "Active", "custom_worker_category": "Freelance Tailor"}))
     employees = frappe.get_all(
@@ -221,8 +268,9 @@ def get_hrm_dashboard() -> dict:
         """
         SELECT COALESCE(custom_penjahit_utama, 'Unassigned') AS tailor, qty, produced_qty
         FROM `tabWork Order`
-        WHERE docstatus = 1 AND status NOT IN ('Completed', 'Stopped', 'Cancelled')
+        WHERE docstatus = 1 AND company = %s AND status NOT IN ('Completed', 'Stopped', 'Cancelled')
         """,
+        (company,),
         as_dict=True,
     )
     tailor_load = calculate_weekly_tailor_load(assignments)
@@ -300,37 +348,41 @@ def get_sales_dashboard() -> dict:
             "recent_deliveries": [],
         }
 
-    total_sales = float(frappe.db.sql("SELECT COALESCE(SUM(grand_total), 0) FROM `tabSales Order` WHERE docstatus = 1")[0][0] or 0)
+    company = _active_company()
+    total_sales = float(frappe.db.sql("SELECT COALESCE(SUM(grand_total), 0) FROM `tabSales Order` WHERE docstatus = 1 AND company = %s", (company,))[0][0] or 0)
     monthly_rev = float(
         frappe.db.sql(
             """
             SELECT COALESCE(SUM(grand_total), 0)
             FROM `tabSales Invoice`
-            WHERE docstatus = 1 AND is_return = 0
+            WHERE docstatus = 1 AND is_return = 0 AND company = %s
               AND MONTH(posting_date) = MONTH(CURDATE()) AND YEAR(posting_date) = YEAR(CURDATE())
-            """
+            """,
+            (company,),
         )[0][0]
         or 0
     )
     dp_verified = float(
         frappe.db.sql(
-            "SELECT COALESCE(SUM(custom_dp_paid_amount), 0) FROM `tabSales Order` WHERE docstatus < 2 AND custom_dp_paid_amount > 0"
+            "SELECT COALESCE(SUM(custom_dp_paid_amount), 0) FROM `tabSales Order` WHERE docstatus < 2 AND company = %s AND custom_dp_paid_amount > 0",
+            (company,),
         )[0][0]
         or 0
     )
     custom_active = int(
-        frappe.db.count("Sales Order", {"docstatus": ["<", 2], "custom_is_custom_order": 1, "status": ["not in", ["Completed", "Closed", "Cancelled"]]})
+        frappe.db.count("Sales Order", {"company": company, "docstatus": ["<", 2], "custom_is_custom_order": 1, "status": ["not in", ["Completed", "Closed", "Cancelled"]]})
     )
     best_sellers = frappe.db.sql(
         """
         SELECT soi.item_code, soi.item_name, SUM(soi.qty) AS total_qty, SUM(soi.amount) AS total_amount
         FROM `tabSales Order Item` soi
         INNER JOIN `tabSales Order` so ON so.name = soi.parent
-        WHERE so.docstatus = 1
+        WHERE so.docstatus = 1 AND so.company = %s
         GROUP BY soi.item_code, soi.item_name
         ORDER BY total_qty DESC
         LIMIT 5
         """,
+        (company,),
         as_dict=True,
     )
     channel_sales = frappe.db.sql(
@@ -339,10 +391,11 @@ def get_sales_dashboard() -> dict:
                COUNT(*) AS order_count,
                COALESCE(SUM(grand_total), 0) AS revenue
         FROM `tabSales Order`
-        WHERE docstatus < 2
+        WHERE docstatus < 2 AND company = %s
         GROUP BY custom_channel_penjualan
         ORDER BY revenue DESC
         """,
+        (company,),
         as_dict=True,
     )
     segment_sales = frappe.db.sql(
@@ -350,23 +403,25 @@ def get_sales_dashboard() -> dict:
         SELECT COALESCE(c.custom_tipe_kemitraan, 'Retail') AS segment, COALESCE(SUM(so.grand_total), 0) AS revenue
         FROM `tabSales Order` so
         LEFT JOIN `tabCustomer` c ON c.name = so.customer
-        WHERE so.docstatus < 2
+        WHERE so.docstatus < 2 AND so.company = %s
         GROUP BY c.custom_tipe_kemitraan
         """,
+        (company,),
         as_dict=True,
     )
     custom_pipeline = frappe.db.sql(
         """
         SELECT COALESCE(custom_status_sampel, 'Pending Sample') AS stage, COUNT(*) AS count
         FROM `tabSales Order`
-        WHERE docstatus < 2 AND custom_is_custom_order = 1
+        WHERE docstatus < 2 AND company = %s AND custom_is_custom_order = 1
         GROUP BY custom_status_sampel
         """,
+        (company,),
         as_dict=True,
     )
     kanban_orders = frappe.get_all(
         "Sales Order",
-        filters={"docstatus": ["<", 2], "custom_is_custom_order": 1},
+        filters={"company": company, "docstatus": ["<", 2], "custom_is_custom_order": 1},
         fields=[
             "name",
             "customer",
@@ -382,7 +437,7 @@ def get_sales_dashboard() -> dict:
     )
     recent_deliveries = frappe.get_all(
         "Delivery Note",
-        filters={"docstatus": ["<", 2]},
+        filters={"company": company, "docstatus": ["<", 2]},
         fields=["name", "customer", "custom_ekspedisi", "custom_nomor_resi", "custom_ongkos_kirim_riil", "status"],
         order_by="creation desc",
         limit_page_length=8,
@@ -417,12 +472,13 @@ def get_accounting_dashboard(*, user_roles: list[str] | None = None) -> dict:
             operating_expenses=0, cash_inflows=0, cash_outflows=0, outstanding_receivables=0,
         )
 
-    revenue = frappe.db.sql("SELECT COALESCE(SUM(grand_total), 0) FROM `tabSales Invoice` WHERE docstatus = 1 AND is_return = 0")[0][0]
-    receivables = frappe.db.sql("SELECT COALESCE(SUM(outstanding_amount), 0) FROM `tabSales Invoice` WHERE docstatus = 1")[0][0]
-    purchases = frappe.db.sql("SELECT COALESCE(SUM(grand_total), 0) FROM `tabPurchase Invoice` WHERE docstatus = 1")[0][0]
+    company = _active_company()
+    revenue = frappe.db.sql("SELECT COALESCE(SUM(grand_total), 0) FROM `tabSales Invoice` WHERE docstatus = 1 AND is_return = 0 AND company = %s", (company,))[0][0]
+    receivables = frappe.db.sql("SELECT COALESCE(SUM(outstanding_amount), 0) FROM `tabSales Invoice` WHERE docstatus = 1 AND company = %s", (company,))[0][0]
+    purchases = frappe.db.sql("SELECT COALESCE(SUM(grand_total), 0) FROM `tabPurchase Invoice` WHERE docstatus = 1 AND company = %s", (company,))[0][0]
     wages = frappe.db.sql("SELECT COALESCE(SUM(total_nominal_upah), 0) FROM `tabSabina Piecework Payout` WHERE docstatus = 1")[0][0]
-    cash_in = frappe.db.sql("SELECT COALESCE(SUM(paid_amount), 0) FROM `tabPayment Entry` WHERE docstatus = 1 AND payment_type = 'Receive'")[0][0]
-    cash_out = frappe.db.sql("SELECT COALESCE(SUM(paid_amount), 0) FROM `tabPayment Entry` WHERE docstatus = 1 AND payment_type = 'Pay'")[0][0]
+    cash_in = frappe.db.sql("SELECT COALESCE(SUM(paid_amount), 0) FROM `tabPayment Entry` WHERE docstatus = 1 AND payment_type = 'Receive' AND company = %s", (company,))[0][0]
+    cash_out = frappe.db.sql("SELECT COALESCE(SUM(paid_amount), 0) FROM `tabPayment Entry` WHERE docstatus = 1 AND payment_type = 'Pay' AND company = %s", (company,))[0][0]
 
     return summarize_financials(
         sales_revenue=float(revenue or 0),

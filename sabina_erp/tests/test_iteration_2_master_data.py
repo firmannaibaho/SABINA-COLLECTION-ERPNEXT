@@ -80,8 +80,9 @@ class TestIteration2MasterDataAndPermissions(unittest.TestCase):
         self.assertEqual(COMPANY_PROFILE["instagram"], "@sabina.collection")
         header_html = build_letterhead_html()
         footer_html = build_letterhead_footer_html()
-        for expected in ("SABINA COLLECTION", "2017", "Jl. Pelajar No. 52", "0812-7392-635", "@sabina.collection", "sabinacollection & homemade product"):
+        for expected in ("SABINA COLLECTION", "2017", "Jl. Pelajar No. 52", "0812-7392-635", "@sabina.collection", "sabinacollection & homemade product", "sabina_mark.svg"):
             self.assertIn(expected, header_html)
+        self.assertTrue((PUBLIC_DIR / "images" / "sabina_mark.svg").exists())
         self.assertIn("Jl. Pelajar No. 52", footer_html)
 
     def test_ulos_variants_and_lead_time_3_to_5_days(self):
