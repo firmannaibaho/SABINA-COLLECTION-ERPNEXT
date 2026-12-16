@@ -1,3 +1,4 @@
+# Python & build artifacts
 *.pyc
 *.pyo
 *.pyd
@@ -10,4 +11,22 @@ dist/
 build/
 *.log
 *.db
+
+# OS & temporary office lock files
 .DS_Store
+Thumbs.db
+~$*
+
+# Non-ERP academic reports, reference materials, diagrams & demo videos
+docs_ref/
+docs/diagrams_drawio/
+docs/diagrams_valid/
+*.docx
+*.doc
+*.pdf
+*.pptx
+*.xlsx
+*.drawio
+*.mp4
+*.webm
+*.mov
