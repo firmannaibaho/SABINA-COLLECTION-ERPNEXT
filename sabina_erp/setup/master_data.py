@@ -398,10 +398,35 @@ def _ensure_warehouses():
     if not company:
         return
     for wh in WAREHOUSES:
-        if not frappe.db.exists("Warehouse", {"warehouse_name": wh, "company": company}):
+        existing = frappe.db.get_value("Warehouse", {"warehouse_name": wh, "company": company}, "name")
+        if not existing:
             frappe.get_doc({"doctype": "Warehouse", "warehouse_name": wh, "company": company}).insert(
                 ignore_permissions=True
             )
+        else:
+            frappe.db.set_value("Warehouse", existing, "disabled", 0, update_modified=False)
+
+    # Simplify to 2 active operational warehouses by disabling ERPNext default/unused warehouses
+    active_names = set(WAREHOUSES)
+    for row in frappe.get_all("Warehouse", fields=["name", "warehouse_name", "company", "is_group", "disabled"]):
+        if row["company"] != company:
+            if not row["disabled"]:
+                frappe.db.set_value("Warehouse", row["name"], "disabled", 1, update_modified=False)
+            continue
+        if not row["is_group"] and row["warehouse_name"] not in active_names and not row["disabled"]:
+            frappe.db.set_value("Warehouse", row["name"], "disabled", 1, update_modified=False)
+
+    rm_wh = frappe.db.get_value("Warehouse", {"warehouse_name": "Gudang Bahan Baku Ulos", "company": company}, "name")
+    fg_wh = frappe.db.get_value("Warehouse", {"warehouse_name": "Gudang Produk Jadi", "company": company}, "name")
+    if frappe.db.exists("DocType", "Stock Settings"):
+        frappe.db.set_single_value("Stock Settings", "allow_negative_stock", 0)
+        if rm_wh:
+            frappe.db.set_single_value("Stock Settings", "default_warehouse", rm_wh)
+    if frappe.db.exists("DocType", "Manufacturing Settings"):
+        frappe.db.set_single_value("Manufacturing Settings", "backflush_raw_materials_based_on", "BOM")
+        frappe.db.set_single_value("Manufacturing Settings", "default_wip_warehouse", "")
+        if fg_wh:
+            frappe.db.set_single_value("Manufacturing Settings", "default_fg_warehouse", fg_wh)
 
 
 def _ensure_catalog_items_and_prices():
