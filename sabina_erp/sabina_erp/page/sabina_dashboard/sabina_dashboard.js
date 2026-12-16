@@ -57,6 +57,8 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
             .sabina-card-title { font-size:15px; font-weight:700; color:#0D5550; margin:0 0 4px; }
             .sabina-card-sub { font-size:12px; color:#5A5E5C; margin:0 0 14px; }
             .sabina-badge { display:inline-block; padding:4px 10px; border-radius:6px; font-size:12px; font-weight:600; white-space:nowrap; }
+            button.sabina-badge { border:1px solid transparent; cursor:pointer; transition:filter 0.15s, transform 0.12s, border-color 0.15s; }
+            button.sabina-badge:hover { filter:brightness(0.95); border-color:currentColor; transform:translateY(-1px); }
             .sabina-badge.success { background:#DCFCE7; color:#156B45; }
             .sabina-badge.warning { background:#FEF3C7; color:#9A5500; }
             .sabina-badge.danger  { background:#FEE2E2; color:#A61C1C; }
@@ -157,20 +159,36 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         $tabList.append($btn);
     });
 
-    $panel.on("click", ".sabina-quick-po-btn", function () {
+    $panel.on("click", ".sabina-quick-po-btn", function (e) {
+        e.preventDefault();
         const $btn = $(this);
-        const itemCode = $btn.data("item");
-        const recQty = Number($btn.data("qty") || 1);
-        const warehouse = $btn.data("warehouse") || "";
-        const leadDays = Number($btn.data("lead") || 4);
-        frappe.model.with_doctype("Purchase Order", () => {
-            const doc = frappe.model.get_new_doc("Purchase Order");
-            doc.schedule_date = frappe.datetime.add_days(frappe.datetime.get_today(), leadDays);
-            const row = frappe.model.add_child(doc, "Purchase Order Item", "items");
-            row.item_code = itemCode;
-            row.qty = recQty;
-            if (warehouse) row.warehouse = warehouse;
-            frappe.set_route("Form", "Purchase Order", doc.name);
+        const itemCode = String($btn.attr("data-item") || "");
+        const recQty = Number($btn.attr("data-qty") || 1);
+        const warehouse = String($btn.attr("data-warehouse") || "");
+        const leadDays = Number($btn.attr("data-lead") || 4);
+        if (!itemCode) return;
+
+        frappe.db.get_value("Item", itemCode, ["item_name", "stock_uom", "valuation_rate"], (itemInfo) => {
+            frappe.model.with_doctype("Purchase Order", () => {
+                const doc = frappe.model.get_new_doc("Purchase Order");
+                const reqDate = frappe.datetime.add_days(frappe.datetime.get_today(), leadDays);
+                doc.schedule_date = reqDate;
+                const row = frappe.model.add_child(doc, "Purchase Order Item", "items");
+                row.item_code = itemCode;
+                row.qty = recQty;
+                row.schedule_date = reqDate;
+                if (warehouse) row.warehouse = warehouse;
+                if (itemInfo) {
+                    if (itemInfo.item_name) row.item_name = itemInfo.item_name;
+                    if (itemInfo.stock_uom) {
+                        row.uom = itemInfo.stock_uom;
+                        row.stock_uom = itemInfo.stock_uom;
+                        row.conversion_factor = 1;
+                    }
+                    if (itemInfo.valuation_rate) row.rate = Number(itemInfo.valuation_rate);
+                }
+                frappe.set_route("Form", "Purchase Order", doc.name);
+            });
         });
     });
 
@@ -290,8 +308,15 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
                 <td>${esc(a.lead_time_days)} Hari</td>
                 <td>${esc(a.recommended_order_qty)} Unit/Lbr</td>
                 <td style="white-space:nowrap;">
-                    <span class="sabina-badge ${a.severity === "CRITICAL_STOCKOUT" ? "danger" : "warning"}">${esc(a.severity)}</span>
+                    <button type="button"
+                            class="sabina-badge ${a.severity === "CRITICAL_STOCKOUT" ? "danger" : "warning"} sabina-quick-po-btn"
+                            title="Klik untuk langsung buat Purchase Order restock"
+                            data-item="${esc(a.item_code)}"
+                            data-qty="${esc(a.recommended_order_qty || 1)}"
+                            data-warehouse="${esc(a.warehouse || "")}"
+                            data-lead="${esc(a.lead_time_days || 4)}">${esc(a.severity)} ↗</button>
                     <button type="button" class="sabina-mini-btn sabina-quick-po-btn" style="margin-left:6px;"
+                            title="Buat Purchase Order baru untuk ${esc(a.item_code)}"
                             data-item="${esc(a.item_code)}"
                             data-qty="${esc(a.recommended_order_qty || 1)}"
                             data-warehouse="${esc(a.warehouse || "")}"
