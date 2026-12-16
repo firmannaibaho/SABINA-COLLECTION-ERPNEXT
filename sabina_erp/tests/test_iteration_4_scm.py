@@ -59,6 +59,39 @@ class TestIteration4ScmAndInventory(unittest.TestCase):
         pr_ok = make_doc(items=[make_doc(item_code="RM-KANVAS", qty=105, purchase_order_item="POI-001")])
         validate_purchase_receipt(pr_ok, po_qty_map={"POI-001": 100})
 
+        # Cumulative partial receipts (70 prior + 40 new = 110 > 105) must be blocked
+        pr_partial_over = make_doc(items=[make_doc(item_code="RM-KANVAS", qty=40, purchase_order_item="POI-001")])
+        with self.assertRaises(SabinaValidationError):
+            validate_purchase_receipt(
+                pr_partial_over,
+                po_qty_map={"POI-001": 100},
+                previously_received_map={"POI-001": 70},
+            )
+
+    def test_po_workflow_draft_allowed_but_admin_self_approval_and_submit_blocked(self):
+        po_draft = make_doc(
+            grand_total=6_500_000,
+            custom_owner_approved=0,
+            docstatus=0,
+            workflow_state="Pending Owner Approval",
+            items=[make_doc(item_code="RM-ULOS-RAGIHIDUP", qty=26, rate=250_000)],
+        )
+        # Admin can save into Pending Owner Approval queue
+        validate_purchase_order(po_draft, user_roles=["Sabina Admin"])
+
+        # Admin blocked on before_submit without Owner approval
+        with self.assertRaises(SabinaValidationError):
+            validate_purchase_order(po_draft, method="before_submit", user_roles=["Sabina Admin"])
+
+        # Admin blocked from self-checking custom_owner_approved (0 -> 1)
+        po_self = make_doc(
+            grand_total=6_500_000,
+            custom_owner_approved=1,
+            items=[make_doc(item_code="RM-ULOS-RAGIHIDUP", qty=26, rate=250_000)],
+        )
+        with self.assertRaises(SabinaValidationError):
+            validate_purchase_order(po_self, user_roles=["Sabina Admin"], previous_owner_approved=0)
+
     def test_dynamic_reorder_alert_with_3_to_5_day_lead_time(self):
         snapshots = [
             {

@@ -38,6 +38,38 @@ def is_owner(user_roles: list[str] | None = None) -> bool:
     return bool(roles.intersection({"Sabina Owner", "System Manager", "Administrator"}))
 
 
+def _is_unauthorized_owner_approval_change(doc, owner_actor: bool, previous_owner_approved: int | None = None) -> bool:
+    """Return True if a non-Owner attempts to newly set custom_owner_approved = 1."""
+    if owner_actor or not bool(getattr(doc, "custom_owner_approved", 0)):
+        return False
+    if previous_owner_approved is not None:
+        return not bool(previous_owner_approved)
+    if hasattr(doc, "get_doc_before_save"):
+        prev = doc.get_doc_before_save()
+        if prev is None:
+            return True
+        return not bool(getattr(prev, "custom_owner_approved", 0))
+    return False
+
+
+def _compute_effective_discount_pct(doc) -> float:
+    """Compute highest effective discount % across header %, flat discount amount, and line items."""
+    candidates = [float(getattr(doc, "additional_discount_percentage", 0) or 0)]
+
+    for row in getattr(doc, "items", []) or []:
+        candidates.append(float(getattr(row, "discount_percentage", 0) or 0))
+
+    discount_amount = float(getattr(doc, "discount_amount", 0) or 0)
+    if discount_amount > 0:
+        base_total = float(getattr(doc, "total", 0) or 0) or float(getattr(doc, "net_total", 0) or 0)
+        if base_total <= 0:
+            base_total = float(getattr(doc, "grand_total", 0) or 0) + discount_amount
+        if base_total > 0:
+            candidates.append((discount_amount / base_total) * 100.0)
+
+    return max(candidates)
+
+
 def validate_sales_order(
     doc,
     method=None,
@@ -46,6 +78,7 @@ def validate_sales_order(
     outstanding_receivable: float | None = None,
     customer_credit_limit: float | None = None,
     customer_tipe: str | None = None,
+    previous_owner_approved: int | None = None,
 ):
     """Server-side validation hook for Sales Order."""
     # 1. Multi-channel enforcement
@@ -61,9 +94,14 @@ def validate_sales_order(
             _throw(f"Harga satuan item '{getattr(row, 'item_code', '')}' tidak boleh negatif.")
 
     # 3. Discount Ceiling & Segregation of Duties
-    discount_pct = float(getattr(doc, "additional_discount_percentage", 0) or 0)
-    owner_approved = bool(getattr(doc, "custom_owner_approved", 0))
     owner_actor = is_owner(user_roles)
+    if _is_unauthorized_owner_approval_change(doc, owner_actor, previous_owner_approved):
+        _throw(
+            "Hanya Sabina Owner yang berwenang mengaktifkan 'Owner Approved' (Segregation of Duties)."
+        )
+
+    discount_pct = _compute_effective_discount_pct(doc)
+    owner_approved = bool(getattr(doc, "custom_owner_approved", 0))
 
     if discount_pct > ADMIN_MAX_DISCOUNT_PCT and not (owner_approved or owner_actor):
         _throw(
@@ -129,8 +167,20 @@ def sync_dp_status(doc):
         doc.custom_dp_status = "Unpaid"
 
 
-def validate_delivery_note(doc, method=None, *, existing_awb_doc: str | None = None):
-    """Server-side validation hook for Delivery Note (Lion Parcel / Cargo AWB)."""
+def validate_delivery_note(
+    doc,
+    method=None,
+    *,
+    existing_awb_doc: str | None = None,
+    user_roles: list[str] | None = None,
+):
+    """Server-side validation hook for Delivery Note (Lion Parcel / Cargo AWB & Return SoD)."""
+    if getattr(doc, "is_return", 0) and not is_owner(user_roles):
+        _throw(
+            "Pengajuan Retur Pengiriman (Delivery Note Return) hanya dapat disetujui oleh Sabina Owner "
+            "(Segregation of Duties)."
+        )
+
     ekspedisi = getattr(doc, "custom_ekspedisi", None)
     resi = (getattr(doc, "custom_nomor_resi", "") or "").strip().upper()
     doc.custom_nomor_resi = resi

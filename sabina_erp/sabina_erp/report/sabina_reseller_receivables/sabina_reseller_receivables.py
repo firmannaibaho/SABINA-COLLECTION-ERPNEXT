@@ -24,6 +24,10 @@ def execute(filters=None):
     if not frappe or not getattr(frappe, "db", None):
         return columns, []
 
+    company = "Sabina Collection" if frappe.db.exists("Company", "Sabina Collection") else (
+        frappe.db.get_single_value("Global Defaults", "default_company") or "Sabina Collection"
+    )
+
     rows = frappe.db.sql(
         """
         SELECT
@@ -33,11 +37,15 @@ def execute(filters=None):
             COUNT(si.name) AS open_invoices
         FROM `tabCustomer` c
         LEFT JOIN `tabSales Invoice` si
-            ON si.customer = c.name AND si.docstatus = 1 AND si.outstanding_amount > 0
+            ON si.customer = c.name
+            AND si.docstatus = 1
+            AND si.company = %s
+            AND si.outstanding_amount > 0
         WHERE c.custom_tipe_kemitraan = 'Reseller' AND c.disabled = 0
-        GROUP BY c.name
+        GROUP BY c.name, c.custom_plafon_kredit
         ORDER BY outstanding DESC
         """,
+        (company,),
         as_dict=True,
     )
 

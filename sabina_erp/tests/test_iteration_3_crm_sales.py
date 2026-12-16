@@ -127,6 +127,63 @@ class TestIteration3CrmAndSales(unittest.TestCase):
             validate_sales_return(ret, user_roles=["Sabina Admin"])
         validate_sales_return(ret, user_roles=["Sabina Owner"])
 
+    def test_admin_cannot_bypass_discount_via_item_amount_or_self_approval(self):
+        # Line-item discount > 10% blocked for Admin
+        so_item_disc = make_doc(
+            custom_channel_penjualan="WhatsApp",
+            items=[make_doc(item_code="CAT-001", qty=2, rate=135000, discount_percentage=20.0)],
+            grand_total=216000,
+            additional_discount_percentage=0,
+            discount_amount=0,
+            custom_owner_approved=0,
+            custom_is_custom_order=0,
+            custom_nominal_dp=0,
+            custom_dp_paid_amount=0,
+        )
+        with self.assertRaises(SabinaValidationError):
+            validate_sales_order(so_item_disc, user_roles=["Sabina Admin"])
+
+        # Flat discount_amount > 10% blocked for Admin
+        so_amt_disc = make_doc(
+            custom_channel_penjualan="WhatsApp",
+            items=[make_doc(item_code="CAT-001", qty=2, rate=135000)],
+            total=270000,
+            grand_total=216000,
+            additional_discount_percentage=0,
+            discount_amount=54000,  # 20%
+            custom_owner_approved=0,
+            custom_is_custom_order=0,
+            custom_nominal_dp=0,
+            custom_dp_paid_amount=0,
+        )
+        with self.assertRaises(SabinaValidationError):
+            validate_sales_order(so_amt_disc, user_roles=["Sabina Admin"])
+
+        # Admin attempting to self-check custom_owner_approved (0 -> 1) blocked
+        so_self_approve = make_doc(
+            custom_channel_penjualan="WhatsApp",
+            items=[make_doc(item_code="CAT-001", qty=2, rate=135000)],
+            grand_total=270000,
+            additional_discount_percentage=15.0,
+            custom_owner_approved=1,
+            custom_is_custom_order=0,
+            custom_nominal_dp=0,
+            custom_dp_paid_amount=0,
+        )
+        with self.assertRaises(SabinaValidationError):
+            validate_sales_order(so_self_approve, user_roles=["Sabina Admin"], previous_owner_approved=0)
+
+    def test_delivery_note_return_requires_owner(self):
+        dn_ret = make_doc(
+            is_return=1,
+            custom_ekspedisi="Diambil di Workshop",
+            custom_nomor_resi="",
+            custom_ongkos_kirim_riil=0,
+        )
+        with self.assertRaises(SabinaValidationError):
+            validate_delivery_note(dn_ret, user_roles=["Sabina Admin"])
+        validate_delivery_note(dn_ret, user_roles=["Sabina Owner"])
+
 
 if __name__ == "__main__":
     unittest.main()

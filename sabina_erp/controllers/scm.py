@@ -29,10 +29,34 @@ def _throw(message: str):
     raise SabinaValidationError(message)
 
 
-def validate_purchase_order(doc, method=None, *, user_roles: list[str] | None = None):
+def _is_unauthorized_po_owner_approval(doc, owner_actor: bool, previous_owner_approved: int | None = None) -> bool:
+    if owner_actor or not bool(getattr(doc, "custom_owner_approved", 0)):
+        return False
+    if previous_owner_approved is not None:
+        return not bool(previous_owner_approved)
+    if hasattr(doc, "get_doc_before_save"):
+        prev = doc.get_doc_before_save()
+        if prev is None:
+            return True
+        return not bool(getattr(prev, "custom_owner_approved", 0))
+    return False
+
+
+def validate_purchase_order(
+    doc,
+    method=None,
+    *,
+    user_roles: list[str] | None = None,
+    previous_owner_approved: int | None = None,
+):
     """Server-side validation hook for Purchase Order."""
     items = getattr(doc, "items", []) or []
     owner_actor = is_owner(user_roles)
+    if _is_unauthorized_po_owner_approval(doc, owner_actor, previous_owner_approved):
+        _throw(
+            "Hanya Sabina Owner yang berwenang mengaktifkan 'Owner Approved' pada Purchase Order "
+            "(Segregation of Duties)."
+        )
     owner_approved = bool(getattr(doc, "custom_owner_approved", 0))
 
     for row in items:
@@ -53,17 +77,35 @@ def validate_purchase_order(doc, method=None, *, user_roles: list[str] | None = 
                     "Diperlukan verifikasi dan persetujuan Sabina Owner."
                 )
 
+    # Allow Admin to save Draft / submit into Pending Owner Approval workflow queue;
+    # strictly block approval/submission above threshold without Owner authorization.
+    wf_state = getattr(doc, "workflow_state", None)
+    docstatus = int(getattr(doc, "docstatus", 0) or 0)
+    is_awaiting_owner_workflow = (
+        method != "before_submit"
+        and docstatus == 0
+        and wf_state in ("Draft", "Pending Owner Approval")
+    )
+
     grand_total = float(getattr(doc, "grand_total", 0) or 0)
-    if grand_total > PO_OWNER_APPROVAL_THRESHOLD and not (owner_actor or owner_approved):
+    if grand_total > PO_OWNER_APPROVAL_THRESHOLD and not (owner_actor or owner_approved or is_awaiting_owner_workflow):
         _throw(
             f"Purchase Order senilai Rp {grand_total:,.0f} melebihi batas otorisasi Admin "
             f"(Rp {PO_OWNER_APPROVAL_THRESHOLD:,.0f}). Diperlukan persetujuan Sabina Owner."
         )
 
 
-def validate_purchase_receipt(doc, method=None, *, po_qty_map: dict[str, float] | None = None):
-    """3-Way Matching Over-Receipt Guard (max 105% of PO qty)."""
+def validate_purchase_receipt(
+    doc,
+    method=None,
+    *,
+    po_qty_map: dict[str, float] | None = None,
+    previously_received_map: dict[str, float] | None = None,
+):
+    """3-Way Matching Over-Receipt Guard (cumulative max 105% of PO qty across partial receipts)."""
     items = getattr(doc, "items", []) or []
+    seen_in_doc: dict[str, float] = {}
+
     for row in items:
         received_qty = float(getattr(row, "qty", 0) or 0)
         if received_qty <= 0:
@@ -71,17 +113,43 @@ def validate_purchase_receipt(doc, method=None, *, po_qty_map: dict[str, float] 
 
         po_detail = getattr(row, "purchase_order_item", None)
         ordered_qty = None
+        prior_received = 0.0
+
         if po_qty_map is not None and po_detail in po_qty_map:
             ordered_qty = po_qty_map[po_detail]
         elif po_detail and frappe and getattr(frappe, "db", None):
             ordered_qty = frappe.db.get_value("Purchase Order Item", po_detail, "qty")
 
+        if previously_received_map is not None and po_detail in previously_received_map:
+            prior_received = float(previously_received_map[po_detail] or 0)
+        elif po_detail and frappe and getattr(frappe, "db", None):
+            prior_received = float(
+                frappe.db.sql(
+                    """
+                    SELECT COALESCE(SUM(pri.qty), 0)
+                    FROM `tabPurchase Receipt Item` pri
+                    INNER JOIN `tabPurchase Receipt` pr ON pr.name = pri.parent
+                    WHERE pr.docstatus = 1
+                      AND pri.purchase_order_item = %s
+                      AND pr.name != %s
+                    """,
+                    (po_detail, getattr(doc, "name", "") or ""),
+                )[0][0]
+                or 0
+            )
+
         if ordered_qty is not None and float(ordered_qty) > 0:
+            if po_detail:
+                seen_in_doc[po_detail] = seen_in_doc.get(po_detail, 0.0) + received_qty
+                cumulative_qty = prior_received + seen_in_doc[po_detail]
+            else:
+                cumulative_qty = prior_received + received_qty
+
             max_allowed = float(ordered_qty) * MAX_OVER_RECEIPT_RATIO
-            if received_qty > max_allowed:
+            if cumulative_qty > max_allowed:
                 _throw(
-                    f"Over-Receipt Guard: Penerimaan '{getattr(row, 'item_code', '')}' ({received_qty}) "
-                    f"melebihi toleransi 105% dari kuantitas PO ({ordered_qty})."
+                    f"Over-Receipt Guard: Total penerimaan '{getattr(row, 'item_code', '')}' ({cumulative_qty:g}) "
+                    f"melebihi toleransi 105% dari kuantitas PO ({ordered_qty:g})."
                 )
 
 

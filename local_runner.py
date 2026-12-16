@@ -372,13 +372,13 @@ def index():
         <label>Produk Katalog (12 Model)</label>
         <select id="item_code">
           <option value="CAT-001">CAT-001 — Totebag Simanis (Rp 135.000)</option>
-          <option value="CAT-003">CAT-003 — Tas Gemoy Ragihidup (Rp 225.000)</option>
-          <option value="CAT-005">CAT-005 — Maha Bag Etnik (Rp 375.000)</option>
-          <option value="CAT-012">CAT-012 — Tas Seminar Drill Ulos (Rp 150.000)</option>
+          <option value="CAT-003">CAT-003 — Tas Gemoy Ragihidup (Rp 200.000)</option>
+          <option value="CAT-005">CAT-005 — Maha Bag Etnik (Rp 350.000)</option>
+          <option value="CAT-012">CAT-012 — Totebag Bulan (Rp 150.000)</option>
         </select>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div><label>Qty</label><input id="qty" type="number" value="10" min="1" /></div>
-          <div><label>Diskon (%) [Admin Max 5%]</label><input id="discount_pct" type="number" value="0" min="0" max="50" /></div>
+          <div><label>Diskon (%) [Admin Max 10%]</label><input id="discount_pct" type="number" value="0" min="0" max="50" /></div>
         </div>
         <label><input id="is_custom" type="checkbox" style="width:auto;" /> Pesanan Custom / B2B (Wajib Sample ACC & DP 30%)</label>
         <label>Spesifikasi Custom</label>

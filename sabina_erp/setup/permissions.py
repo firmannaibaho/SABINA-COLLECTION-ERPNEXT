@@ -201,6 +201,9 @@ PERMISSION_MATRIX: dict[str, dict[str, dict[str, int]]] = {
 }
 
 
+OWNER_ONLY_PERMLEVEL1_DOCTYPES = ("Sales Order", "Purchase Order")
+
+
 def apply_permissions():
     """Apply the declarative RBAC matrix to the active Frappe site."""
     if not frappe or not getattr(frappe, "db", None):
@@ -217,5 +220,21 @@ def apply_permissions():
             for ptype, value in perms.items():
                 update_permission_property(doctype, role, 0, ptype, value)
             applied += 1
+
+    # Protect Owner-only approval fields (permlevel 1) from Admin tampering
+    for doctype in OWNER_ONLY_PERMLEVEL1_DOCTYPES:
+        if not frappe.db.exists("DocType", doctype):
+            continue
+        if frappe.db.exists("Role", "Sabina Owner"):
+            add_permission(doctype, "Sabina Owner", 1)
+            update_permission_property(doctype, "Sabina Owner", 1, "read", 1)
+            update_permission_property(doctype, "Sabina Owner", 1, "write", 1)
+            applied += 1
+        if frappe.db.exists("Role", "Sabina Admin"):
+            add_permission(doctype, "Sabina Admin", 1)
+            update_permission_property(doctype, "Sabina Admin", 1, "read", 1)
+            update_permission_property(doctype, "Sabina Admin", 1, "write", 0)
+            applied += 1
+
     frappe.db.commit()
     return {"status": "ok", "rules_applied": applied}

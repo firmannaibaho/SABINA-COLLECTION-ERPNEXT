@@ -98,6 +98,7 @@ doc_events = {
     },
     "Purchase Order": {
         "validate": "sabina_erp.controllers.scm.validate_purchase_order",
+        "before_submit": "sabina_erp.controllers.scm.validate_purchase_order",
     },
     "Purchase Receipt": {
         "validate": "sabina_erp.controllers.scm.validate_purchase_receipt",
@@ -111,6 +112,10 @@ doc_events = {
     "Payment Entry": {
         "validate": "sabina_erp.controllers.accounting.validate_payment_entry",
         "on_submit": "sabina_erp.controllers.accounting.on_submit_payment_entry",
+        "on_cancel": "sabina_erp.controllers.accounting.on_cancel_payment_entry",
+    },
+    "Journal Entry": {
+        "validate": "sabina_erp.controllers.accounting.validate_journal_entry",
     },
 }
 

@@ -266,6 +266,7 @@
     "fieldtype": "Check",
     "label": "Owner Approved (Override / B2B)",
     "default": "0",
+    "permlevel": 1,
     "insert_after": "custom_dp_status",
     "module": "Sabina ERP"
   },
@@ -320,6 +321,7 @@
     "fieldtype": "Check",
     "label": "Owner Approved (PO > Rp 5.000.000)",
     "default": "0",
+    "permlevel": 1,
     "insert_after": "supplier",
     "module": "Sabina ERP"
   },

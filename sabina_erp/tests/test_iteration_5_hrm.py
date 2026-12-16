@@ -12,6 +12,7 @@ from sabina_erp.controllers.hrm import calculate_weekly_tailor_load
 from sabina_erp.sabina_erp.doctype.sabina_piecework_payout.sabina_piecework_payout import (
     build_unpaid_payout_rows,
     compute_piecework_totals,
+    resolve_payout_voucher_and_account_type,
     validate_no_duplicate_paid_work_orders,
     validate_qc_before_payout,
 )
@@ -89,6 +90,10 @@ class TestIteration5HrmAndPiecework(unittest.TestCase):
             rincian_pengerjaan=[make_doc(work_order_ref="MFG-WO-002"), make_doc(work_order_ref="MFG-WO-003")]
         )
         validate_no_duplicate_paid_work_orders(clean_payout, already_paid_wos={"MFG-WO-001"})
+
+    def test_payout_payment_method_maps_to_cash_or_bank_journal(self):
+        self.assertEqual(resolve_payout_voucher_and_account_type("Kas Tunai Sabina"), ("Cash Entry", "Cash"))
+        self.assertEqual(resolve_payout_voucher_and_account_type("Transfer Bank"), ("Bank Entry", "Bank"))
 
 
 if __name__ == "__main__":

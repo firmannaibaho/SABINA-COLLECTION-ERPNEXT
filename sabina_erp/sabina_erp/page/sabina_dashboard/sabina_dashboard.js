@@ -88,8 +88,11 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
 
     const userRoles = frappe.user_roles || [];
     const isOwnerOrAdminSys = userRoles.includes("Sabina Owner") || userRoles.includes("Administrator") || userRoles.includes("System Manager");
+    const canViewAccounting = isOwnerOrAdminSys || userRoles.includes("Sabina Auditor");
     const activeRole = isOwnerOrAdminSys
         ? "Pemilik Usaha"
+        : userRoles.includes("Sabina Auditor")
+        ? "Auditor (Read-Only)"
         : userRoles.includes("Sabina Admin")
         ? "Admin Operasional"
         : "Sabina User";
@@ -101,7 +104,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         { id: "sales", label: "Marketing & Sales", method: "sabina_erp.api.dashboards.get_sales_dashboard", render: renderSales },
         { id: "accounting", label: "Akuntansi & HPP", method: "sabina_erp.api.dashboards.get_accounting_dashboard", render: renderAccounting, ownerOnly: true },
     ];
-    const tabs = allTabs.filter((t) => !t.ownerOnly || isOwnerOrAdminSys);
+    const tabs = allTabs.filter((t) => !t.ownerOnly || canViewAccounting);
 
     const $shell = $(`
         <div class="sabina-shell">
@@ -441,7 +444,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
                     <div class="sabina-list-row"><span>Arus Kas Masuk (Cash Inflow)</span><strong>${idr(d.cash_inflows || 0)}</strong></div>
                     <div class="sabina-list-row"><span>Arus Kas Keluar (Cash Outflow)</span><strong>${idr(d.cash_outflows || 0)}</strong></div>
                     <div class="sabina-list-row"><span>Net Cash Flow</span><strong style="color:#0D5550;">${idr(d.net_cash_flow || 0)}</strong></div>
-                    <div class="sabina-list-row"><span>Piutang Belum Tertagih</span><strong style="color:#B9684D;">${idr(d.outstanding_receivables || 0)}</strong></div>
+                    <div class="sabina-list-row"><span>Piutang Belum Tertagih</span><strong style="color:#944D36;">${idr(d.outstanding_receivables || 0)}</strong></div>
                 </div>
                 <div class="sabina-card innovation">
                     <h4 class="sabina-card-title">Laporan Keuangan & HPP Real-Time</h4>

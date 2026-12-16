@@ -121,10 +121,10 @@ def get_unpaid_completed_work_orders(
         conditions.append("wo.company = %s")
         params.append("Sabina Collection")
     if periode_mulai:
-        conditions.append("DATE(wo.modified) >= %s")
+        conditions.append("DATE(COALESCE(wo.actual_end_date, wo.modified)) >= %s")
         params.append(periode_mulai)
     if periode_selesai:
-        conditions.append("DATE(wo.modified) <= %s")
+        conditions.append("DATE(COALESCE(wo.actual_end_date, wo.modified)) <= %s")
         params.append(periode_selesai)
 
     work_orders = frappe.db.sql(
@@ -225,35 +225,61 @@ class SabinaPieceworkPayout(Document):
 
     def on_cancel(self):
         self.status_pembayaran = "Dibatalkan"
+        if frappe and getattr(frappe, "db", None):
+            self.db_set("status_pembayaran", "Dibatalkan")
+            je_ref = getattr(self, "journal_entry_ref", None)
+            if je_ref and frappe.db.exists("Journal Entry", je_ref):
+                je_doc = frappe.get_doc("Journal Entry", je_ref)
+                if getattr(je_doc, "docstatus", 0) == 1:
+                    je_doc.flags.ignore_permissions = True
+                    je_doc.cancel()
+
+
+def resolve_payout_voucher_and_account_type(metode_pembayaran: str | None) -> tuple[str, str]:
+    """Map payout payment method to ERPNext Journal Entry voucher_type and Account account_type."""
+    if "bank" in (metode_pembayaran or "").lower():
+        return ("Bank Entry", "Bank")
+    return ("Cash Entry", "Cash")
 
 
 def _post_piecework_journal_entry(doc) -> str | None:
-    """Create balanced double-entry Journal Entry for cash piecework wage payout."""
+    """Create balanced double-entry Journal Entry for cash or bank piecework wage payout."""
     company = frappe.db.get_single_value("Global Defaults", "default_company")
     if not company:
         return None
     currency = frappe.db.get_value("Company", company, "default_currency") or "IDR"
     expense_acc = frappe.db.get_value("Account", {"account_name": ["like", "%Upah Borongan%"], "company": company})
-    cash_acc = (
+
+    voucher_type, target_acc_type = resolve_payout_voucher_and_account_type(getattr(doc, "metode_pembayaran", None))
+    pay_acc = (
         frappe.db.get_value(
             "Account",
-            {"account_type": "Cash", "company": company, "is_group": 0, "account_currency": currency},
+            {"account_type": target_acc_type, "company": company, "is_group": 0, "account_currency": currency},
         )
-        or frappe.db.get_value("Account", {"account_type": "Cash", "company": company, "is_group": 0})
+        or frappe.db.get_value("Account", {"account_type": target_acc_type, "company": company, "is_group": 0})
     )
-    if not expense_acc or not cash_acc:
+    if not pay_acc and target_acc_type != "Cash":
+        voucher_type = "Cash Entry"
+        pay_acc = (
+            frappe.db.get_value(
+                "Account",
+                {"account_type": "Cash", "company": company, "is_group": 0, "account_currency": currency},
+            )
+            or frappe.db.get_value("Account", {"account_type": "Cash", "company": company, "is_group": 0})
+        )
+    if not expense_acc or not pay_acc:
         return None
 
     je = frappe.get_doc(
         {
             "doctype": "Journal Entry",
-            "voucher_type": "Cash Entry",
+            "voucher_type": voucher_type,
             "posting_date": doc.tanggal_pembayaran,
             "company": company,
             "user_remark": f"Pembayaran Upah Borongan {doc.name} - Penjahit {doc.penjahit}",
             "accounts": [
                 {"account": expense_acc, "debit_in_account_currency": doc.total_nominal_upah},
-                {"account": cash_acc, "credit_in_account_currency": doc.total_nominal_upah},
+                {"account": pay_acc, "credit_in_account_currency": doc.total_nominal_upah},
             ],
         }
     )

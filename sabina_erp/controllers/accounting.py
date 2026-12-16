@@ -23,6 +23,15 @@ def _throw(message: str):
     raise SabinaValidationError(message)
 
 
+def _validate_business_account(account_name: str | None):
+    acc_lower = (account_name or "").lower()
+    if any(kw in acc_lower for kw in FORBIDDEN_PERSONAL_KEYWORDS):
+        _throw(
+            f"Akun '{account_name}' terdeteksi sebagai rekening pribadi. "
+            "Sabina ERP mewajibkan pemisahan kas usaha dari kas pribadi."
+        )
+
+
 def validate_payment_entry(doc, method=None):
     """Validate Payment Entry amounts and enforce business-only cash/bank accounts."""
     paid_amount = float(getattr(doc, "paid_amount", 0) or 0)
@@ -30,16 +39,24 @@ def validate_payment_entry(doc, method=None):
         _throw("Nominal pembayaran (paid_amount) harus lebih besar dari 0.")
 
     for field in ("paid_from", "paid_to"):
-        acc_name = (getattr(doc, field, "") or "").lower()
-        if any(kw in acc_name for kw in FORBIDDEN_PERSONAL_KEYWORDS):
-            _throw(
-                f"Akun '{getattr(doc, field)}' terdeteksi sebagai rekening pribadi. "
-                "Sabina ERP mewajibkan pemisahan kas usaha dari kas pribadi."
-            )
+        _validate_business_account(getattr(doc, field, ""))
 
 
-def on_submit_payment_entry(doc, method=None):
-    """Sync verified Customer Down Payment (DP) back to referenced Sales Orders."""
+def validate_journal_entry(doc, method=None):
+    """Enforce business-only cash/bank segregation on Journal Entry rows."""
+    for row in getattr(doc, "accounts", []) or []:
+        _validate_business_account(getattr(row, "account", ""))
+
+
+def apply_dp_delta_to_sales_order(so, delta_amount: float):
+    """Update Sales Order verified DP total and status by delta (+ on submit, - on cancel)."""
+    current_paid = float(getattr(so, "custom_dp_paid_amount", 0) or 0)
+    so.custom_dp_paid_amount = round(max(0.0, current_paid + float(delta_amount or 0)), 2)
+    sync_dp_status(so)
+    return so.custom_dp_paid_amount, so.custom_dp_status
+
+
+def _sync_payment_entry_dp(doc, sign: float):
     if getattr(doc, "payment_type", None) != "Receive":
         return
     if not frappe or not getattr(frappe, "db", None):
@@ -49,10 +66,19 @@ def on_submit_payment_entry(doc, method=None):
         if getattr(ref, "reference_doctype", None) == "Sales Order" and getattr(ref, "reference_name", None):
             so = frappe.get_doc("Sales Order", ref.reference_name)
             allocated = float(getattr(ref, "allocated_amount", 0) or 0)
-            so.custom_dp_paid_amount = float(getattr(so, "custom_dp_paid_amount", 0) or 0) + allocated
-            sync_dp_status(so)
+            apply_dp_delta_to_sales_order(so, sign * allocated)
             so.db_set("custom_dp_paid_amount", so.custom_dp_paid_amount)
             so.db_set("custom_dp_status", so.custom_dp_status)
+
+
+def on_submit_payment_entry(doc, method=None):
+    """Sync verified Customer Down Payment (DP) back to referenced Sales Orders."""
+    _sync_payment_entry_dp(doc, 1.0)
+
+
+def on_cancel_payment_entry(doc, method=None):
+    """Revert Customer Down Payment (DP) on referenced Sales Orders when payment is cancelled."""
+    _sync_payment_entry_dp(doc, -1.0)
 
 
 def summarize_financials(
