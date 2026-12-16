@@ -45,7 +45,7 @@ services:
       SITE_NAME: ${SITE_NAME:-sabina.localhost}
       DB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-sabina_root_2026}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-SabinaAdmin#2026}
-    entrypoint: ["bash", "/home/frappe/frappe-bench/apps/sabina_erp/docker/init-site.sh"]
+    entrypoint: ["bash", "-c", "tr -d '\\r' < /home/frappe/frappe-bench/apps/sabina_erp/docker/init-site.sh > /tmp/init-site.sh && exec bash /tmp/init-site.sh"]
 
   backend:
     build:
