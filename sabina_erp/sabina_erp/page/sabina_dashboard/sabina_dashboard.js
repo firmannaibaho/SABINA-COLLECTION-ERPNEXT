@@ -32,7 +32,17 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
             .sabina-btn-primary:hover { background:#093E3A !important; color:#FFFFFF !important; text-decoration:none; }
             .sabina-btn-terracotta { background:#B9684D !important; border:1px solid #B9684D !important; color:#FFFFFF !important; font-size:13px; font-weight:600; padding:10px 18px; border-radius:8px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; text-decoration:none; min-height:40px; }
             .sabina-kpi-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:16px; margin-bottom:20px; }
-            .sabina-kpi-card { background:#FFFFFF; border:1px solid #EAE8E2; border-radius:10px; padding:18px 20px; }
+            .sabina-kpi-card { background:#FFFFFF; border:1px solid #EAE8E2; border-radius:10px; padding:18px 20px; display:block; text-decoration:none; color:inherit; transition:border-color 0.15s, box-shadow 0.15s, transform 0.12s; }
+            a.sabina-kpi-card:hover { border-color:#0D5550; box-shadow:0 4px 12px rgba(13,85,80,0.08); transform:translateY(-1px); text-decoration:none; color:inherit; }
+            .sabina-link { color:#0D5550; font-weight:600; text-decoration:none; }
+            .sabina-link:hover { color:#093E3A; text-decoration:underline; }
+            .sabina-row-link { text-decoration:none; color:inherit; transition:background 0.15s, border-color 0.15s; border:1px solid transparent; }
+            .sabina-row-link:hover { background:#F2ECE0; border-color:#D8D3C8; text-decoration:none; color:inherit; }
+            .sabina-bar-link { display:block; text-decoration:none; color:inherit; padding:4px 6px; margin:-4px -6px 9px; border-radius:6px; transition:background 0.15s; }
+            .sabina-bar-link:hover { background:#FAF7F0; text-decoration:none; color:inherit; }
+            .sabina-mini-btn { background:#0D5550; color:#FFFFFF !important; border:none; border-radius:6px; padding:5px 10px; font-size:11.5px; font-weight:600; cursor:pointer; white-space:nowrap; transition:background 0.15s; }
+            .sabina-mini-btn:hover { background:#093E3A; }
+            .sabina-table tbody tr.sabina-clickable-row:hover { background:#FAF7F0; }
             .sabina-kpi-label { font-size:11px; font-weight:600; text-transform:uppercase; color:#5A5E5C; letter-spacing:0.4px; }
             .sabina-kpi-value { font-size:24px; font-weight:700; color:#0D5550; margin:6px 0 4px; font-variant-numeric:tabular-nums; line-height:1.2; }
             .sabina-kpi-value.accent { color:#B9684D; }
@@ -147,6 +157,23 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         $tabList.append($btn);
     });
 
+    $panel.on("click", ".sabina-quick-po-btn", function () {
+        const $btn = $(this);
+        const itemCode = $btn.data("item");
+        const recQty = Number($btn.data("qty") || 1);
+        const warehouse = $btn.data("warehouse") || "";
+        const leadDays = Number($btn.data("lead") || 4);
+        frappe.model.with_doctype("Purchase Order", () => {
+            const doc = frappe.model.get_new_doc("Purchase Order");
+            doc.schedule_date = frappe.datetime.add_days(frappe.datetime.get_today(), leadDays);
+            const row = frappe.model.add_child(doc, "Purchase Order Item", "items");
+            row.item_code = itemCode;
+            row.qty = recQty;
+            if (warehouse) row.warehouse = warehouse;
+            frappe.set_route("Form", "Purchase Order", doc.name);
+        });
+    });
+
     function selectTab(idx, focusBtn) {
         $tabList.find("button").each(function (i) {
             $(this).attr("aria-selected", i === idx ? "true" : "false").attr("tabindex", i === idx ? 0 : -1);
@@ -169,25 +196,29 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
             </div>`;
     }
 
-    function kpiCard(label, value, sub, variant) {
-        return `
-            <div class="sabina-kpi-card">
+    function kpiCard(label, value, sub, variant, href) {
+        const inner = `
                 <div class="sabina-kpi-label">${esc(label)}</div>
                 <div class="sabina-kpi-value ${variant || ""}">${esc(value)}</div>
-                <div class="sabina-kpi-sub">${esc(sub || "")}</div>
-            </div>`;
+                <div class="sabina-kpi-sub">${esc(sub || "")}</div>`;
+        if (href) {
+            return `<a class="sabina-kpi-card" href="${href}" title="Buka ${esc(label)}">${inner}</a>`;
+        }
+        return `<div class="sabina-kpi-card">${inner}</div>`;
     }
 
-    function barRow(label, rightText, pct, fillClass) {
+    function barRow(label, rightText, pct, fillClass, href) {
         const safePct = Math.max(5, Math.min(100, Math.round(pct || 0)));
-        return `
-            <div style="margin-bottom:13px;">
+        const inner = `
                 <div style="display:flex;justify-content:space-between;font-size:12px;gap:8px;">
-                    <span style="font-weight:600;color:#292B2A;">${esc(label)}</span>
+                    <span style="font-weight:600;color:${href ? "#0D5550" : "#292B2A"};">${esc(label)}</span>
                     <span style="font-weight:700;color:#0D5550;white-space:nowrap;">${esc(rightText)}</span>
                 </div>
-                <div class="sabina-bar-track"><div class="sabina-bar-fill ${fillClass || ""}" style="width:${safePct}%;"></div></div>
-            </div>`;
+                <div class="sabina-bar-track"><div class="sabina-bar-fill ${fillClass || ""}" style="width:${safePct}%;"></div></div>`;
+        if (href) {
+            return `<a class="sabina-bar-link" href="${href}">${inner}</a>`;
+        }
+        return `<div style="margin-bottom:13px;">${inner}</div>`;
     }
 
     // CRM DASHBOARD
@@ -195,7 +226,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         const total = Math.max(1, d.total_customers || 0);
         const segColors = { Retail: "", Reseller: "terracotta", Dropshipper: "", "Instansi B2B": "success" };
         const segHtml = (d.segments || []).length
-            ? d.segments.map((s) => barRow(s.segment, `${s.count} Pelanggan (${Math.round((s.count / total) * 100)}%)`, (s.count / total) * 100, segColors[s.segment])).join("")
+            ? d.segments.map((s) => barRow(s.segment, `${s.count} Pelanggan (${Math.round((s.count / total) * 100)}%)`, (s.count / total) * 100, segColors[s.segment], `/app/customer?custom_tipe_kemitraan=${encodeURIComponent(s.segment)}`)).join("")
             : `<p class="sabina-card-sub">Belum ada data segmen pelanggan.</p>`;
 
         const radarHtml = (d.b2b_radar || []).length
@@ -221,10 +252,10 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         return `
             ${headerBar("CRM & Pelanggan", "Ringkasan pelanggan, segmentasi harga, dan jadwal B2B", "+ Tambah Pelanggan", "frappe.new_doc('Customer')")}
             <div class="sabina-kpi-grid">
-                ${kpiCard("Total Customers", d.total_customers || 0, "Ritel, Reseller, Dropshipper & B2B")}
-                ${kpiCard("New Customers (30d)", `+${d.new_customers_30d || 0}`, "Pertumbuhan pelanggan baru", "success")}
-                ${kpiCard("Repeat Retention", `${d.retention_pct || 0}%`, "Pelanggan dengan > 1 transaksi")}
-                ${kpiCard("Piutang Reseller Aktif", idr(d.reseller_receivables || 0), "Total tagihan tempo reseller", "accent")}
+                ${kpiCard("Total Customers", d.total_customers || 0, "Ritel, Reseller, Dropshipper & B2B", "", "/app/customer")}
+                ${kpiCard("New Customers (30d)", `+${d.new_customers_30d || 0}`, "Pertumbuhan pelanggan baru", "success", "/app/customer")}
+                ${kpiCard("Repeat Retention", `${d.retention_pct || 0}%`, "Pelanggan dengan > 1 transaksi", "", "/app/sales-order")}
+                ${kpiCard("Piutang Reseller Aktif", idr(d.reseller_receivables || 0), "Total tagihan tempo reseller", "accent", "/app/query-report/Sabina%20Reseller%20Receivables")}
             </div>
             <div class="sabina-two-col">
                 <div class="sabina-card">
@@ -252,13 +283,20 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
     // SCM DASHBOARD
     function renderScm(d) {
         const alertRows = (d.reorder_alerts || []).map((a) => `
-            <tr>
-                <td><strong>${esc(a.item_code)}</strong> — ${esc(a.item_name)}</td>
-                <td>${esc(a.actual_qty)}</td>
+            <tr class="sabina-clickable-row">
+                <td><a class="sabina-link" href="/app/item/${encodeURIComponent(a.item_code)}"><strong>${esc(a.item_code)}</strong> — ${esc(a.item_name)}</a></td>
+                <td><a class="sabina-link" style="color:#292B2A;font-weight:500;" href="/app/query-report/Stock%20Ledger?item_code=${encodeURIComponent(a.item_code)}">${esc(a.actual_qty)}</a></td>
                 <td>${esc(a.reorder_level)}</td>
                 <td>${esc(a.lead_time_days)} Hari</td>
                 <td>${esc(a.recommended_order_qty)} Unit/Lbr</td>
-                <td><span class="sabina-badge ${a.severity === "CRITICAL_STOCKOUT" ? "danger" : "warning"}">${esc(a.severity)}</span></td>
+                <td style="white-space:nowrap;">
+                    <span class="sabina-badge ${a.severity === "CRITICAL_STOCKOUT" ? "danger" : "warning"}">${esc(a.severity)}</span>
+                    <button type="button" class="sabina-mini-btn sabina-quick-po-btn" style="margin-left:6px;"
+                            data-item="${esc(a.item_code)}"
+                            data-qty="${esc(a.recommended_order_qty || 1)}"
+                            data-warehouse="${esc(a.warehouse || "")}"
+                            data-lead="${esc(a.lead_time_days || 4)}">+ Buat PO</button>
+                </td>
             </tr>`).join("");
 
         const poHtml = (d.recent_pos || []).map((po) => {
@@ -275,16 +313,16 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
 
         const maxMoved = Math.max(1, ...((d.top_moving || []).map((m) => Number(m.moved_qty || 0))));
         const topHtml = (d.top_moving || []).map((m) =>
-            barRow(m.item_name || m.item_code, `${Number(m.moved_qty || 0).toFixed(1)} ${m.uom || ""}`, (Number(m.moved_qty || 0) / maxMoved) * 100)
+            barRow(m.item_name || m.item_code, `${Number(m.moved_qty || 0).toFixed(1)} ${m.uom || ""}`, (Number(m.moved_qty || 0) / maxMoved) * 100, "", `/app/item/${encodeURIComponent(m.item_code)}`)
         ).join("");
 
         return `
             ${headerBar("SCM & Inventori", "Pemantauan stok kain Ulos, batas reorder, dan pembelian bahan", "+ Buat Purchase Order", "frappe.new_doc('Purchase Order')")}
             <div class="sabina-kpi-grid">
-                ${kpiCard("Valuasi Persediaan", idr(d.inventory_valuation || 0), `Total Qty: ${Number(d.total_inventory_qty || 0).toFixed(1)} di 2 gudang`)}
-                ${kpiCard("Low Stock Alerts", `${d.low_stock_count || 0} Bahan Kritis`, "Menyentuh batas reorder / lead time", (d.low_stock_count || 0) > 0 ? "danger" : "success")}
-                ${kpiCard("Purchase Order Aktif", `${d.open_po_count || 0} PO Berjalan`, "PO > Rp 5jt wajib approval Owner", "warning")}
-                ${kpiCard("Avg Lead Time Daerah", `${d.avg_lead_time_days || 4.0} Hari`, "Target pengrajin Tarutung/Samosir: 3–5 hari")}
+                ${kpiCard("Valuasi Persediaan", idr(d.inventory_valuation || 0), `Total Qty: ${Number(d.total_inventory_qty || 0).toFixed(1)} di 2 gudang`, "", "/app/query-report/Stock%20Balance")}
+                ${kpiCard("Low Stock Alerts", `${d.low_stock_count || 0} Bahan Kritis`, "Menyentuh batas reorder / lead time", (d.low_stock_count || 0) > 0 ? "danger" : "success", "/app/item")}
+                ${kpiCard("Purchase Order Aktif", `${d.open_po_count || 0} PO Berjalan`, "PO > Rp 5jt wajib approval Owner", "warning", "/app/purchase-order")}
+                ${kpiCard("Avg Lead Time Daerah", `${d.avg_lead_time_days || 4.0} Hari`, "Target pengrajin Tarutung/Samosir: 3–5 hari", "", "/app/supplier")}
             </div>
             <div class="sabina-card innovation">
                 <h4 class="sabina-card-title">Peringatan Stok Ulos & Lead Time (3–5 Hari)</h4>
@@ -315,18 +353,18 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         const voucherHtml = p
             ? `
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;">
-                    <strong style="font-size:13px;">Penjahit: ${esc(p.penjahit)} (${esc(p.name)})</strong>
+                    <strong style="font-size:13px;">Penjahit: <a class="sabina-link" href="/app/employee/${encodeURIComponent(p.penjahit)}">${esc(p.penjahit)}</a> (<a class="sabina-link" href="/app/sabina-piecework-payout/${encodeURIComponent(p.name)}">${esc(p.name)}</a>)</strong>
                     <span class="sabina-badge ${p.qc_verified_by ? "success" : "warning"}">${p.qc_verified_by ? "QC Verified: " + esc(p.qc_verified_by) : "Menunggu QC Lead Tailor"}</span>
                 </div>
                 <table class="sabina-table" style="margin-bottom:12px;">
                     <thead><tr><th>Work Order</th><th>Model Tas</th><th>Qty QC</th><th>Tarif/Unit</th><th>Total</th></tr></thead>
                     <tbody>
-                        ${(p.items || []).map((it) => `<tr><td>${esc(it.work_order_ref)}</td><td>${esc(it.item_tas)}</td><td>${esc(it.qty_selesai)} pcs</td><td>${idr(it.tarif_upah_per_unit)}</td><td><strong>${idr(it.total_upah)}</strong></td></tr>`).join("")}
+                        ${(p.items || []).map((it) => `<tr class="sabina-clickable-row"><td>${it.work_order_ref ? `<a class="sabina-link" href="/app/work-order/${encodeURIComponent(it.work_order_ref)}">${esc(it.work_order_ref)}</a>` : "-"}</td><td>${it.item_tas ? `<a class="sabina-link" href="/app/item/${encodeURIComponent(it.item_tas)}">${esc(it.item_tas)}</a>` : "-"}</td><td>${esc(it.qty_selesai)} pcs</td><td>${idr(it.tarif_upah_per_unit)}</td><td><strong>${idr(it.total_upah)}</strong></td></tr>`).join("")}
                     </tbody>
                 </table>
                 <div style="background:#FAF7F0;padding:14px;border-radius:8px;">
                     <div style="font-weight:700;color:#0D5550;font-size:14px;">TOTAL CAIR KAS TUNAI (${esc(p.total_qty_selesai)} UNIT): ${idr(p.total_nominal_upah)}</div>
-                    <div style="font-size:11px;color:#5A5E5C;margin:4px 0 12px;">Journal Entry: ${esc(p.journal_entry_ref || "Otomatis dibuat saat Submit")}</div>
+                    <div style="font-size:11px;color:#5A5E5C;margin:4px 0 12px;">Journal Entry: ${p.journal_entry_ref ? `<a class="sabina-link" href="/app/journal-entry/${encodeURIComponent(p.journal_entry_ref)}">${esc(p.journal_entry_ref)}</a>` : "Otomatis dibuat saat Submit"}</div>
                     <a class="sabina-btn-primary" style="width:100%;" href="/app/sabina-piecework-payout/${encodeURIComponent(p.name)}">Buka & Print Cash Voucher</a>
                 </div>`
             : `<p class="sabina-card-sub">Belum ada dokumen Sabina Piecework Payout. Klik tombol di kanan atas untuk membuat slip upah borongan.</p>`;
@@ -349,10 +387,10 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         return `
             ${headerBar("HRM & Penjahit", "Pemantauan karyawan tetap, beban penjahit borongan, dan slip upah", "+ Buat Piecework Payout", "frappe.new_doc('Sabina Piecework Payout')")}
             <div class="sabina-kpi-grid">
-                ${kpiCard("Karyawan Tetap", `${d.permanent_employees || 0} Aktif`, "Admin QC • Master Cutting • Finishing", "success")}
-                ${kpiCard("Penjahit Borongan", `${d.freelance_tailors || 0} Aktif`, "Skala fleksibel 300–500 unit/mgg")}
-                ${kpiCard("Utilisasi Kapasitas", `${d.capacity_utilization_pct || 0}%`, `${load.overloaded_count || 0} penjahit berstatus OVERLOADED`, (load.overloaded_count || 0) > 0 ? "danger" : "accent")}
-                ${kpiCard("Upah Borongan (MTD)", idr(d.piecework_expenses_mtd || 0), "Tercatat di Beban Upah Borongan")}
+                ${kpiCard("Karyawan Tetap", `${d.permanent_employees || 0} Aktif`, "Admin QC • Master Cutting • Finishing", "success", "/app/employee?custom_worker_category=Permanent")}
+                ${kpiCard("Penjahit Borongan", `${d.freelance_tailors || 0} Aktif`, "Skala fleksibel 300–500 unit/mgg", "", "/app/employee?custom_worker_category=Freelance%20Tailor")}
+                ${kpiCard("Utilisasi Kapasitas", `${d.capacity_utilization_pct || 0}%`, `${load.overloaded_count || 0} penjahit berstatus OVERLOADED`, (load.overloaded_count || 0) > 0 ? "danger" : "accent", "/app/work-order")}
+                ${kpiCard("Upah Borongan (MTD)", idr(d.piecework_expenses_mtd || 0), "Tercatat di Beban Upah Borongan", "", "/app/sabina-piecework-payout")}
             </div>
             <div class="sabina-two-col">
                 <div class="sabina-card innovation">
@@ -391,7 +429,7 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
 
         const totalChRev = Math.max(1, (d.channel_sales || []).reduce((acc, x) => acc + Number(x.revenue || 0), 0));
         const chHtml = (d.channel_sales || []).map((c, idx) =>
-            barRow(`${c.channel} (${c.order_count} order)`, `${idr(c.revenue)} (${Math.round((Number(c.revenue || 0) / totalChRev) * 100)}%)`, (Number(c.revenue || 0) / totalChRev) * 100, idx === 1 ? "terracotta" : "")
+            barRow(`${c.channel} (${c.order_count} order)`, `${idr(c.revenue)} (${Math.round((Number(c.revenue || 0) / totalChRev) * 100)}%)`, (Number(c.revenue || 0) / totalChRev) * 100, idx === 1 ? "terracotta" : "", `/app/sales-order?custom_channel_penjualan=${encodeURIComponent(c.channel)}`)
         ).join("");
 
         const dnHtml = (d.recent_deliveries || []).map((dn) => `
@@ -406,10 +444,10 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         return `
             ${headerBar("Marketing & Sales", "Penjualan multi-kanal, alur sampel custom, dan pengiriman resi", "+ Buat Sales Order", "frappe.new_doc('Sales Order')")}
             <div class="sabina-kpi-grid">
-                ${kpiCard("Total Penjualan", idr(d.total_sales || 0), `Invoice MTD: ${idr(d.monthly_revenue || 0)}`)}
-                ${kpiCard("Best-Selling Product", topProd ? topProd.item_name : "-", topProd ? `${topProd.total_qty} pcs terjual (${idr(topProd.total_amount)})` : "Belum ada penjualan", "success")}
-                ${kpiCard("Custom Order Aktif", `${d.custom_orders_active || 0} Proyek B2B`, "Wajib Sample ACC & DP 30%", "accent")}
-                ${kpiCard("DP Terverifikasi", idr(d.dp_verified_total || 0), "Masuk Rekening Usaha Sabina")}
+                ${kpiCard("Total Penjualan", idr(d.total_sales || 0), `Invoice MTD: ${idr(d.monthly_revenue || 0)}`, "", "/app/sales-order")}
+                ${kpiCard("Best-Selling Product", topProd ? topProd.item_name : "-", topProd ? `${topProd.total_qty} pcs terjual (${idr(topProd.total_amount)})` : "Belum ada penjualan", "success", topProd ? `/app/item/${encodeURIComponent(topProd.item_code)}` : "/app/item")}
+                ${kpiCard("Custom Order Aktif", `${d.custom_orders_active || 0} Proyek B2B`, "Wajib Sample ACC & DP 30%", "accent", "/app/sales-order?custom_is_custom_order=1")}
+                ${kpiCard("DP Terverifikasi", idr(d.dp_verified_total || 0), "Masuk Rekening Usaha Sabina", "", "/app/payment-entry?payment_type=Receive")}
             </div>
             <div class="sabina-card innovation">
                 <h4 class="sabina-card-title">Pipeline Persetujuan Sampel (Sample Approval ACC)</h4>
@@ -433,18 +471,18 @@ frappe.pages["sabina-dashboard"].on_page_load = function (wrapper) {
         return `
             ${headerBar("Akuntansi & HPP", "Ringkasan Laba Rugi, Arus Kas, dan Harga Pokok Produksi (khusus Pemilik Usaha)", "", "")}
             <div class="sabina-kpi-grid">
-                ${kpiCard("Total Revenue", idr(d.total_revenue || 0), "Sales Invoice terealisasi")}
-                ${kpiCard("Total HPP (COGM)", idr(d.total_hpp || 0), "Bahan Baku + Upah Borongan")}
-                ${kpiCard("Gross Profit", idr(d.gross_profit || 0), `Gross Margin: ${d.gross_margin_pct || 0}%`, "success")}
-                ${kpiCard("Net Profit", idr(d.net_profit || 0), `Net Margin: ${d.net_margin_pct || 0}%`, (d.net_profit || 0) >= 0 ? "success" : "danger")}
+                ${kpiCard("Total Revenue", idr(d.total_revenue || 0), "Sales Invoice terealisasi", "", "/app/sales-invoice")}
+                ${kpiCard("Total HPP (COGM)", idr(d.total_hpp || 0), "Bahan Baku + Upah Borongan", "", "/app/query-report/Sabina%20HPP%20Per%20Order")}
+                ${kpiCard("Gross Profit", idr(d.gross_profit || 0), `Gross Margin: ${d.gross_margin_pct || 0}%`, "success", "/app/query-report/Profit%20and%20Loss%20Statement")}
+                ${kpiCard("Net Profit", idr(d.net_profit || 0), `Net Margin: ${d.net_margin_pct || 0}%`, (d.net_profit || 0) >= 0 ? "success" : "danger", "/app/query-report/Profit%20and%20Loss%20Statement")}
             </div>
             <div class="sabina-two-col">
                 <div class="sabina-card">
                     <h4 class="sabina-card-title">Ringkasan Arus Kas & Piutang</h4>
-                    <div class="sabina-list-row"><span>Arus Kas Masuk (Cash Inflow)</span><strong>${idr(d.cash_inflows || 0)}</strong></div>
-                    <div class="sabina-list-row"><span>Arus Kas Keluar (Cash Outflow)</span><strong>${idr(d.cash_outflows || 0)}</strong></div>
-                    <div class="sabina-list-row"><span>Net Cash Flow</span><strong style="color:#0D5550;">${idr(d.net_cash_flow || 0)}</strong></div>
-                    <div class="sabina-list-row"><span>Piutang Belum Tertagih</span><strong style="color:#944D36;">${idr(d.outstanding_receivables || 0)}</strong></div>
+                    <a class="sabina-list-row sabina-row-link" href="/app/payment-entry?payment_type=Receive"><span>Arus Kas Masuk (Cash Inflow)</span><strong>${idr(d.cash_inflows || 0)}</strong></a>
+                    <a class="sabina-list-row sabina-row-link" href="/app/payment-entry?payment_type=Pay"><span>Arus Kas Keluar (Cash Outflow)</span><strong>${idr(d.cash_outflows || 0)}</strong></a>
+                    <a class="sabina-list-row sabina-row-link" href="/app/query-report/Cash%20Flow"><span>Net Cash Flow</span><strong style="color:#0D5550;">${idr(d.net_cash_flow || 0)}</strong></a>
+                    <a class="sabina-list-row sabina-row-link" href="/app/query-report/Sabina%20Reseller%20Receivables"><span>Piutang Belum Tertagih</span><strong style="color:#944D36;">${idr(d.outstanding_receivables || 0)}</strong></a>
                 </div>
                 <div class="sabina-card innovation">
                     <h4 class="sabina-card-title">Laporan Keuangan & HPP Real-Time</h4>
